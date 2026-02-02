@@ -1,0 +1,7 @@
+{
+  "name": "Tangent - Student AI",
+  "description": "A military-grade, stealth-mode AI agent for students featuring visualization, deep solving, and verified answers powered by Gemini 3.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
