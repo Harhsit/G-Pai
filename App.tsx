@@ -343,35 +343,13 @@ const App: React.FC = () => {
         >
           {!currentChat ? (
              <div className="min-h-full flex flex-col items-center justify-center p-4 text-center animate-reveal">
-                 <div className="mb-6 relative group">
-                    <div className="absolute -inset-1 bg-gradient-to-r from-[var(--accent-color)] to-orange-600 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
-                    <img src={LOGO_URI} alt="Logo" className="relative w-24 h-24 md:w-32 md:h-32 drop-shadow-2xl" />
-                 </div>
-                 <h1 className="text-3xl md:text-5xl font-bold font-serif mb-4 tracking-tight">
-                    <Typewriter words={['Chemistry', 'Physics', 'Calculus', 'Coding', 'Biology']} />
+                 {/* REPLACED: Simple Professional Text, No Logo, No Buttons */}
+                 <h1 className="text-6xl md:text-8xl font-serif font-bold tracking-tighter text-[var(--text-primary)] mb-6">
+                    gpai
                  </h1>
-                 <p className="text-[var(--text-secondary)] max-w-md text-sm md:text-base leading-relaxed">
-                    Get a detailed, verified solution.
+                 <p className="text-xl text-[var(--text-secondary)] font-light tracking-wide max-w-lg mx-auto leading-relaxed">
+                    Student Intelligence
                  </p>
-                 
-                 {/* Quick Starters */}
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-8 max-w-2xl w-full px-4">
-                     {[
-                        { icon: "∑", label: "Solve Calculus", prompt: "Solve this integral step-by-step: ∫ x^2 dx" },
-                        { icon: "⚗️", label: "Balance Reaction", prompt: "Balance this chemical equation: H2 + O2 -> H2O" },
-                        { icon: "💻", label: "Debug Code", prompt: "Find the bug in this React useEffect hook..." },
-                        { icon: "🧬", label: "Explain DNA", prompt: "Explain DNA replication with a diagram." }
-                     ].map((starter, i) => (
-                         <button 
-                            key={i} 
-                            onClick={() => handleSendMessage(starter.prompt)}
-                            className="flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--accent-color)] hover:bg-[var(--bg-sidebar)] transition-all text-left group"
-                         >
-                            <span className="text-xl group-hover:scale-110 transition-transform">{starter.icon}</span>
-                            <span className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">{starter.label}</span>
-                         </button>
-                     ))}
-                 </div>
              </div>
           ) : (
              <div className="max-w-3xl mx-auto p-4 space-y-6">

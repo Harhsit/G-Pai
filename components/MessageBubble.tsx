@@ -193,26 +193,33 @@ const MessageBubble: React.FC<Props> = ({ message, settings, onExport, onSuggest
   
   if (!isBot) {
     return (
-      <div className="space-y-4 animate-reveal print:hidden">
-        <div className="flex items-center justify-between">
-           <div className="flex items-center gap-2 px-3 py-1 bg-[var(--bg-card)] rounded-full text-[10px] font-bold text-zinc-400 uppercase tracking-widest border border-zinc-700/50">User</div>
-        </div>
-        <div className="mt-4">
-          <div className={`rounded-[2rem] rounded-tl-sm p-6 md:p-8 relative shadow-sm ${bubbleStyle === 'modern' ? 'user-bubble-modern' : bubbleClass}`}>
-            {message.attachmentUrl && (
-              <div className="print-user-image mb-6 rounded-xl overflow-hidden border border-zinc-800 bg-[var(--bg-card)]">
-                 <div className="px-4 py-2 bg-[var(--bg-main)] border-b border-zinc-800 flex items-center gap-2 text-xs text-zinc-400">
-                    <ImageIcon size={14} /> Attached Image
-                 </div>
-                 <img src={message.attachmentUrl} alt="User Attachment" className="w-full max-h-[400px] object-contain" />
-              </div>
-            )}
-            <div className="print-user-text">
-                <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]} className="text-base md:text-lg leading-relaxed text-[var(--text-primary)]">
-                  {message.content}
-                </ReactMarkdown>
+      <div className="flex justify-end animate-reveal print:hidden mb-6 pl-8 md:pl-24">
+        <div className="flex flex-col items-end max-w-full group">
+            <div className={`relative px-5 py-3 md:px-6 md:py-4 rounded-3xl rounded-tr-md shadow-sm border border-[var(--border-color)] bg-[var(--bg-card)] hover:border-[var(--accent-color)]/30 transition-colors`}>
+                {message.attachmentUrl && (
+                  <div className="mb-3 rounded-lg overflow-hidden border border-white/10 bg-black/20">
+                     <div className="flex items-center gap-2 px-3 py-2 text-xs text-zinc-400 border-b border-white/5 bg-black/20">
+                        <ImageIcon size={12} /> Attachment
+                     </div>
+                     <img src={message.attachmentUrl} alt="User Attachment" className="w-full max-h-[300px] object-cover" />
+                  </div>
+                )}
+                <div className="print-user-text">
+                    <ReactMarkdown 
+                        remarkPlugins={[remarkMath]} 
+                        rehypePlugins={[rehypeKatex]} 
+                        className="text-base md:text-[16px] leading-relaxed break-words text-zinc-200"
+                        components={{
+                            p: ({node, ...props}) => <p className="mb-0" {...props} />
+                        }}
+                    >
+                      {message.content}
+                    </ReactMarkdown>
+                </div>
             </div>
-          </div>
+            <div className="mt-1.5 mr-2 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="text-[10px] text-zinc-600 font-medium">{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            </div>
         </div>
       </div>
     );
