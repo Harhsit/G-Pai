@@ -1,25 +1,26 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import mermaid from 'mermaid';
-import { Maximize2, X, Activity, ZoomIn } from 'lucide-react';
+import { Maximize2, X, Activity } from 'lucide-react';
 
 interface Props {
   chart: string;
 }
 
-// Initialize Mermaid globally
+// Initialize Mermaid
 mermaid.initialize({
   startOnLoad: false,
   theme: 'base',
   securityLevel: 'loose',
+  suppressErrorRendering: true, // IMPORTANT: Prevents error text from replacing the diagram
   fontFamily: 'Inter, sans-serif',
   themeVariables: {
-    primaryColor: '#ea580c', // Orange
-    primaryTextColor: '#e4e4e7', // Zinc-200
+    primaryColor: '#ea580c', 
+    primaryTextColor: '#e4e4e7',
     primaryBorderColor: '#ea580c',
-    lineColor: '#71717a', // Zinc-500
-    secondaryColor: '#27272a', // Zinc-800
-    tertiaryColor: '#18181b', // Zinc-900
-    mainBkg: '#18181b', // Background for nodes
+    lineColor: '#71717a',
+    secondaryColor: '#27272a',
+    tertiaryColor: '#18181b',
+    mainBkg: '#18181b',
     nodeBorder: '#ea580c',
     textColor: '#e4e4e7',
   }
@@ -28,39 +29,43 @@ mermaid.initialize({
 const MermaidDiagram: React.FC<Props> = ({ chart }) => {
   const [svg, setSvg] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
-  // We use a ref to track if we are currently rendering to prevent overlapping renders
-  const isRenderingRef = useRef(false);
-  // Unique ID for this diagram instance
   const elementId = useMemo(() => `mermaid-${Math.random().toString(36).substr(2, 9)}`, []);
+  
+  // This ref tracks the raw text we successfully rendered last time
+  const lastRenderedChart = useRef<string>('');
 
   useEffect(() => {
-    // 1. Sanity Check: Don't render empty or too short charts
+    // 1. Basic validation
     if (!chart || chart.length < 10) return;
+    
+    // 2. Optimization: If chart hasn't changed meaningfully, skip
+    if (chart === lastRenderedChart.current) return;
+
+    let mounted = true;
 
     const renderDiagram = async () => {
-      // Prevent concurrent renders
-      if (isRenderingRef.current) return;
-      isRenderingRef.current = true;
-
       try {
-        // 2. Attempt to render the current chart string
-        // Note: mermaid.render throws an error if the syntax is incomplete (which happens during streaming)
+        // 3. Attempt to render. Mermaid throws if syntax is invalid (e.g. while typing)
         const { svg: renderedSvg } = await mermaid.render(elementId, chart);
         
-        // 3. If successful, update the visual
-        setSvg(renderedSvg);
+        if (mounted && renderedSvg) {
+          setSvg(renderedSvg);
+          lastRenderedChart.current = chart; // Mark this state as successful
+        }
       } catch (err) {
-        // 4. If failed (syntax error), WE DO NOTHING. 
-        // We keep the old SVG visible. This prevents flickering/error messages while typing.
-        // console.debug('Waiting for valid syntax...');
-      } finally {
-        isRenderingRef.current = false;
+        // 4. SILENT FAIL. 
+        // We do NOT clear 'svg'. We keep the old valid one visible.
+        // This prevents the "flicker" or "Rendering..." stuck state.
       }
     };
-    
-    // 5. Debounce the render slightly to group keystrokes
-    const timeout = setTimeout(renderDiagram, 300);
-    return () => clearTimeout(timeout);
+
+    // 5. Debounce slightly to allow typing to catch up
+    const timeoutId = setTimeout(renderDiagram, 100);
+
+    return () => {
+      mounted = false;
+      clearTimeout(timeoutId);
+    };
   }, [chart, elementId]);
 
   return (
@@ -72,7 +77,7 @@ const MermaidDiagram: React.FC<Props> = ({ chart }) => {
            {/* Header */}
            <div className="flex items-center justify-between px-4 py-2 bg-zinc-900 border-b border-zinc-800">
               <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-2">
-                 <Activity size={12} className="text-orange-500" /> Live Flowchart
+                 <Activity size={12} className="text-orange-500" /> Flowchart
               </span>
               <button 
                 onClick={() => setIsExpanded(true)}
@@ -87,18 +92,18 @@ const MermaidDiagram: React.FC<Props> = ({ chart }) => {
            <div className="p-4 flex justify-center min-h-[150px] bg-[radial-gradient(#27272a_1px,transparent_1px)] [background-size:16px_16px]">
               {svg ? (
                  <div 
-                   className="animate-reveal w-full flex justify-center"
+                   className="w-full flex justify-center"
                    dangerouslySetInnerHTML={{ __html: svg }}
                  />
               ) : (
-                 // Loading State (Only shows before the first valid render)
+                 // Loading State (Only shows on the VERY FIRST render before any valid syntax exists)
                  <div className="flex flex-col items-center justify-center text-zinc-600 gap-3 py-8 opacity-50">
                     <div className="flex gap-1">
                        <span className="w-2 h-2 bg-zinc-600 rounded-full animate-bounce"></span>
                        <span className="w-2 h-2 bg-zinc-600 rounded-full animate-bounce [animation-delay:0.1s]"></span>
                        <span className="w-2 h-2 bg-zinc-600 rounded-full animate-bounce [animation-delay:0.2s]"></span>
                     </div>
-                    <span className="text-xs font-mono">Building Logic...</span>
+                    <span className="text-xs font-mono">Building Structure...</span>
                  </div>
               )}
            </div>

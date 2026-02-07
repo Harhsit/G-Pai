@@ -100,9 +100,9 @@ export const CodeWorkspace: React.FC<Props> = ({ files, onClose }) => {
                  <LayoutTemplate size={20} />
              </div>
              <div>
-                 <h2 className="text-sm font-bold text-white tracking-wide">PROJECT CANVAS</h2>
+                 <h2 className="text-sm font-bold text-white tracking-wide">AI TERMINAL WORKSPACE</h2>
                  <div className="flex items-center gap-3 text-xs text-zinc-500 font-mono mt-0.5">
-                    <span>{safeFiles.length} Files</span>
+                    <span>{safeFiles.length} Files Loaded</span>
                     <span className="text-zinc-700">|</span>
                     {htmlFile && <span className="text-orange-400">HTML</span>}
                     {cssFile && <span className="text-blue-400">CSS</span>}

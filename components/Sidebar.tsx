@@ -13,8 +13,7 @@ import {
   Layout,
   ChevronRight,
   UserCircle2,
-  Trash2,
-  Heart
+  Trash2
 } from 'lucide-react';
 
 interface Props {
@@ -68,9 +67,9 @@ const Sidebar: React.FC<Props> = ({
         <div className="p-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center text-white font-serif font-bold text-xs italic">
-              π
+              g(π)
             </div>
-            <span className="text-xl font-serif font-bold tracking-tight text-white">G-Pai</span>
+            <span className="text-xl font-serif font-bold tracking-tight text-white">gpai</span>
           </div>
           <button onClick={onClose} className="lg:hidden p-2 text-zinc-500"><Layout size={18} /></button>
         </div>
@@ -158,8 +157,8 @@ const Sidebar: React.FC<Props> = ({
           </button>
           
           {/* Watermark in Sidebar */}
-          <div className="px-3 py-1 text-[10px] text-zinc-600 font-mono flex items-center gap-1 opacity-70">
-             <Heart size={10} className="text-orange-900" /> Made by Harshit Yadav
+          <div className="px-3 py-2 text-[10px] text-zinc-500 font-bold uppercase tracking-widest text-center border-t border-zinc-800/50 pt-3">
+             Made by Harshit Yadav
           </div>
 
           <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)]">

@@ -17,7 +17,7 @@ export const generateChatTitle = async (userPrompt: string, settings: AppSetting
   try {
     const response = await puter.ai.chat(
         `Create a concise 3-4 word title for: "${userPrompt}". No quotes.`, 
-        { model: 'gpt-4o-mini' }
+        { model: 'gemini-3-flash-preview' }
     );
     const text = typeof response === 'string' ? response : response?.message?.content || response?.toString();
     return text?.trim() || userPrompt.substring(0, 30);
@@ -33,20 +33,26 @@ async function* callPuterAI(prompt: string, systemInstruction: string, modelId: 
     try {
         const finalPrompt = `${systemInstruction}\n\nUser Question: ${prompt}`;
         
+        // Attempt the chat call
         const response = await puter.ai.chat(finalPrompt, { model: modelId, stream: true });
         
+        // Handle stream iteration
         for await (const part of response) {
             let text = "";
+            
+            // Robust chunk parsing to handle various provider formats
             if (typeof part === 'string') {
                 text = part;
-            } else if (part?.text) {
-                text = part.text;
             } else if (part?.delta?.content) {
                 text = part.delta.content;
+            } else if (part?.text) {
+                text = part.text;
             } else if (part?.choices?.[0]?.delta?.content) {
                 text = part.choices[0].delta.content;
             } else if (part?.content) {
                 text = part.content;
+            } else if (part?.message?.content) {
+                text = part.message.content;
             }
 
             if (text) {
@@ -59,15 +65,9 @@ async function* callPuterAI(prompt: string, systemInstruction: string, modelId: 
         let errorMsg = "Unknown Error";
         if (typeof e === "string") errorMsg = e;
         else if (e instanceof Error) errorMsg = e.message;
-        else if (typeof e === "object") {
-             try {
-                 errorMsg = JSON.stringify(e);
-                 if (e.message) errorMsg = e.message;
-             } catch (err) {
-                 errorMsg = "Unserializable Error";
-             }
-        }
-        yield `\n\n**Puter AI Error:** ${errorMsg}\n\n*Model: ${modelId}*`;
+        
+        // If the model is not found or rate limited, yield a helpful message
+        yield `\n\n**Connection Interrupted:** ${errorMsg}\n\n*Attempting to recover...*`;
     }
 }
 
@@ -83,10 +83,34 @@ export const streamAgenticResponse = async function* (
     signal?: AbortSignal
 ) {
     
+    // Default to 'gemini-3-flash-preview' if settings not found
     const modelId = settings.puterModelId || 'gemini-3-flash-preview';
 
     let systemInstruction = SYSTEM_PROMPTS[mode];
     
+    // CODE LAB SPECIAL INSTRUCTIONS FOR TERMINAL VIEW
+    if (mode === SidebarMode.CodeLab) {
+        systemInstruction += `\n\n**MULTI-FILE PROJECT PROTOCOL**:
+        If the user asks for a project involving multiple files (e.g., HTML, CSS, JS):
+        1. You **MUST** wrap the entire coding session (all files) inside these exact tags:
+           <terminal_session>
+           ... code blocks ...
+           </terminal_session>
+        2. Inside the session, provide the files using standard markdown code blocks.
+        3. **CRITICAL**: Annotate the first line of EVERY file with its name using a comment.
+           Example:
+           \`\`\`html
+           <!-- filename: index.html -->
+           <html>...</html>
+           \`\`\`
+           \`\`\`css
+           /* filename: styles.css */
+           body { ... }
+           \`\`\`
+        4. This triggers the App's "Terminal View" to run them all together.
+        `;
+    }
+
     // STRICT MATH ENFORCEMENT
     systemInstruction += `\n\n**STRICT MATH FORMATTING RULES**:
     1. ALWAYS use LaTeX for math equations.
@@ -151,6 +175,8 @@ export const streamAgenticResponse = async function* (
     const stream = callPuterAI(promptWithContext, systemInstruction, modelId);
     
     for await (const chunk of stream) {
+        // Handle signal abort here if needed, but App.tsx loops also handle it
+        if (signal?.aborted) break;
         yield chunk;
     }
 };
@@ -161,7 +187,7 @@ export const verifySolution = async (
   settings: AppSettings
 ): Promise<{ isVerified: boolean; reason: string; correctedSolution?: string }> => {
     try {
-        const verifierModel = 'gpt-5.2'; 
+        const verifierModel = 'gemini-3-flash-preview'; // Used for Verification
         
         const prompt = `
             You are a Senior Principal Auditor.

@@ -83,6 +83,7 @@ const InputArea: React.FC<Props> = ({ onSend, isLoading = false, onStop, placeho
     setShowModelMenu(false);
   };
 
+  // --- UPDATED MODEL LIST PER USER REQUEST ---
   const PUTER_MODELS = [
       { 
           id: 'gemini-3-flash-preview', 
@@ -90,8 +91,8 @@ const InputArea: React.FC<Props> = ({ onSend, isLoading = false, onStop, placeho
           icon: Zap, 
           color: 'text-amber-400',
           bgColor: 'bg-amber-400/10', 
-          desc: 'Fastest & Efficient',
-          badge: 'Recommended'
+          desc: 'High Speed',
+          badge: 'Fast'
       },
       { 
           id: 'gemini-3-pro-preview', 
@@ -99,7 +100,8 @@ const InputArea: React.FC<Props> = ({ onSend, isLoading = false, onStop, placeho
           icon: BrainCircuit, 
           color: 'text-blue-400', 
           bgColor: 'bg-blue-400/10',
-          desc: 'Deep Logic & Math' 
+          desc: 'Reasoning',
+          badge: 'Smart'
       },
       { 
           id: 'gpt-5.2', 
@@ -107,7 +109,7 @@ const InputArea: React.FC<Props> = ({ onSend, isLoading = false, onStop, placeho
           icon: Sparkles, 
           color: 'text-purple-400', 
           bgColor: 'bg-purple-400/10',
-          desc: 'Creative & Nuanced' 
+          desc: 'Creative' 
       },
       { 
           id: 'gpt-5.2-pro', 
@@ -115,10 +117,11 @@ const InputArea: React.FC<Props> = ({ onSend, isLoading = false, onStop, placeho
           icon: Beaker, 
           color: 'text-emerald-400', 
           bgColor: 'bg-emerald-400/10',
-          desc: 'Complex Research' 
+          desc: 'Advanced' 
       },
   ];
 
+  // Default to Gemini 3 Flash if the saved model isn't in the new list
   const activeModel = PUTER_MODELS.find(m => m.id === settings.puterModelId) || PUTER_MODELS[0];
   const ActiveIcon = activeModel.icon;
 

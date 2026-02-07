@@ -8,7 +8,7 @@ import Typewriter from './components/Typewriter';
 import { SidebarMode, ChatSession, Message, Sender, AppSettings } from './types';
 import { streamAgenticResponse, verifySolution, fileToBase64, getFollowUpQuestions, generateChatTitle } from './services/geminiService';
 import { saveChats, loadChats, createNewSession, loadSettings, saveSettings } from './services/storageService';
-import { Layout, Bell, Menu, Heart } from 'lucide-react';
+import { Layout, Bell, Menu } from 'lucide-react';
 
 const App: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -335,8 +335,8 @@ const App: React.FC = () => {
         </div>
 
         {/* Home Screen Watermark */}
-        <div className="absolute bottom-4 opacity-50 text-zinc-600 font-mono text-xs flex items-center gap-2">
-            <Heart size={12} className="text-orange-900" /> Made by Harshit Yadav
+        <div className="absolute bottom-8 text-zinc-500 font-bold text-xs tracking-[0.2em] uppercase opacity-80">
+            Made by Harshit Yadav
         </div>
       </div>
     );
