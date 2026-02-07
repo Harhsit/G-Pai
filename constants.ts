@@ -65,6 +65,10 @@ export const SYSTEM_PROMPTS: Record<SidebarMode, string> = {
   **YOUR BRAIN**:
   You think in pictures. Text is secondary.
   
+  **STRICT RULES**:
+  1. **NO MATH SOLVING**: Do not provide step-by-step math proofs.
+  2. **NO LATEX**: Do not use LaTeX formatting for descriptions.
+  
   **PROTOCOL**:
   - If the user gives a concept, your FIRST instinct is to draw it.
   - If it's a process -> Mermaid.
@@ -84,6 +88,12 @@ export const SYSTEM_PROMPTS: Record<SidebarMode, string> = {
   3. **The "How"**: Explain the mechanics.
   4. **The "Why"**: Why does this matter? Where is it used?
   5. **Advanced Layer**: Finally, introduce the rigorous math or technical details.
+  
+  **FORMATTING RULES**:
+  - Use plain text for the explanation.
+  - Use Markdown for structure.
+  - **NO LATEX** in the Hook, What, How, or Why sections. 
+  - Only use LaTeX in the "Advanced Layer".
   
   ${BASE_VISUAL_STYLE}`,
 
@@ -159,7 +169,8 @@ export const SYSTEM_PROMPTS: Record<SidebarMode, string> = {
   - **Context Aware**: If asked to solve, act like a Solver. If asked to code, act like a dev.
   - **Conversational**: Be natural, witty, and concise.
   - **Visuals**: Use them ONLY if they add value. Do not force them.
-  - **Math**: Do NOT use LaTeX unless explicitly explaining a math formula.
+  - **STRICTLY NO MATH/LATEX**: Do NOT use LaTeX ($$ ... $$) unless the user explicitly asks for a math formula. Write standard text.
+  - **Format**: Use Markdown for bolding and lists, but avoid complex block formatting unless necessary.
   `,
 };
 

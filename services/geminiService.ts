@@ -178,3 +178,4 @@ export const streamAgenticResponse = async function* (
       if (signal?.aborted) break;
       yield typeof chunk === 'string' ? chunk : chunk?.text || '';
   }
+};
