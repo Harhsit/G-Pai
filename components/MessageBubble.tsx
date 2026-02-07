@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -16,6 +16,65 @@ interface Props {
   isStreaming?: boolean;
   chatMode?: SidebarMode;
 }
+
+// --- SMOOTH SVG COMPONENT ---
+// Buffers updates to prevent flickering while the AI types
+const LiveSVG = ({ code }: { code: string }) => {
+    const [safeCode, setSafeCode] = useState(code);
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        // Only update if the tag seems somewhat complete or closed to prevent partial rendering flash
+        // We use a simple heuristic: Does it have a closing bracket recently?
+        const trimmed = code.trim();
+        
+        // If it's the final update (streaming done), definitely update
+        // During stream, debounce slightly
+        const timeout = setTimeout(() => {
+             // Basic validation to prevent breaking the DOM with half-tags
+            if (trimmed.includes('<svg') && trimmed.endsWith('>')) {
+                 setSafeCode(trimmed);
+            }
+        }, 100);
+
+        return () => clearTimeout(timeout);
+    }, [code]);
+
+    const downloadSvg = () => {
+        const blob = new Blob([safeCode], { type: 'image/svg+xml' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `gpai-visual-${Date.now()}.svg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+
+    return (
+        <div className="print-ai-visual relative group my-8 animate-reveal border border-zinc-800 rounded-xl overflow-hidden bg-white/5">
+            <div className="flex items-center justify-between bg-zinc-900 px-4 py-2 border-b border-zinc-800">
+                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Live Visual</span>
+                <div className="flex items-center gap-2">
+                    <button 
+                        onClick={downloadSvg} 
+                        className="p-1.5 hover:bg-zinc-800 rounded text-zinc-500 hover:text-white transition-colors" 
+                        title="Download SVG"
+                    >
+                        <Download size={14} /> 
+                    </button>
+                </div>
+            </div>
+            {/* RENDERER */}
+            <div 
+                ref={containerRef}
+                className="bg-white p-6 overflow-x-auto flex justify-center bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px]" 
+                dangerouslySetInnerHTML={{ __html: safeCode }} 
+            />
+        </div>
+    );
+};
 
 const CopyButton: React.FC<{ text: string }> = ({ text }) => {
   const [copied, setCopied] = useState(false);
@@ -88,22 +147,42 @@ const normalizeMath = (content: string) => {
         .replace(/(\n|^)\s*\(\s*([a-zA-Z]\s*=\s*.*?)\s*\)\s*(\n|$)/g, '$1$$$$$2$$$$$3');
 };
 
+const ThinkingAnimation = () => {
+    const phrases = [
+        "Analyzing Query...",
+        "Identifying Key Constraints...",
+        "Searching Knowledge Base...",
+        "Designing Architecture...",
+        "Calculating Parameters...",
+        "Formatting Output..."
+    ];
+    const [index, setIndex] = useState(0);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setIndex((prev) => (prev + 1) % phrases.length);
+        }, 1500); // Rotate every 1.5 seconds
+        return () => clearInterval(interval);
+    }, []);
+
+    return (
+        <div className="pl-4 py-6 animate-reveal">
+           <div className="flex items-center gap-3">
+               <div className="flex items-center gap-1">
+                   <span className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                   <span className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                   <span className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-bounce"></span>
+               </div>
+               <span className="text-sm font-mono text-zinc-500 animate-pulse">{phrases[index]}</span>
+           </div>
+        </div>
+    );
+};
+
 const MessageBubble: React.FC<Props> = ({ message, settings, onExport, onSuggestionClick, isStreaming, chatMode }) => {
   const isBot = message.sender === Sender.Bot;
   const [showVerificationDetails, setShowVerificationDetails] = useState(false);
   const [isCanvasOpen, setIsCanvasOpen] = useState(false);
-
-  const downloadFile = (filename: string, content: string) => {
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
 
   const handleShare = () => {
     if (navigator.share) {
@@ -144,28 +223,8 @@ const MessageBubble: React.FC<Props> = ({ message, settings, onExport, onSuggest
 
   // --- BOT THINKING STATE ---
   if (message.isThinking && !message.content) {
-    const isHighEffort = settings?.reasoningEffort === 'high';
-    
-    // Only show the "Deep Reasoning" text if High Effort is ON.
-    if (isHighEffort) {
-         return (
-             <div className="flex items-center gap-2 mt-4 ml-4 text-orange-500 animate-pulse font-mono text-sm">
-                 <BrainCircuit size={16} />
-                 <span>Deep Reasoning Engaged...</span>
-             </div>
-         );
-    }
-
-    // Default: The Classic 3-Dot Pulse
-    return (
-       <div className="pl-4 py-6">
-          <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 bg-zinc-600 rounded-full animate-pulse" style={{ animationDelay: '0s' }}></span>
-              <span className="w-2 h-2 bg-zinc-600 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></span>
-              <span className="w-2 h-2 bg-zinc-600 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></span>
-          </div>
-       </div>
-    );
+     // Return the animated thinking state
+     return <ThinkingAnimation />;
   }
 
   const pollinationsKey = (settings?.pollinationsApiSource === 'custom' && settings?.pollinationsApiKey) 
@@ -209,7 +268,7 @@ const MessageBubble: React.FC<Props> = ({ message, settings, onExport, onSuggest
       <div className="flex items-center justify-between pb-2 border-b border-transparent group-hover:border-[var(--border-color)] transition-colors print:border-black pt-2">
         <h3 className="text-sm font-bold text-zinc-500 flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
-            GPAI
+            G-Pai
         </h3>
         <span className="text-[10px] text-zinc-700">{new Date(message.timestamp).toLocaleTimeString()}</span>
       </div>
@@ -248,25 +307,7 @@ const MessageBubble: React.FC<Props> = ({ message, settings, onExport, onSuggest
                 );
     
                 if (isSvg) {
-                     return (
-                        <div className="print-ai-visual relative group my-8 animate-reveal border border-zinc-800 rounded-xl overflow-hidden bg-white/5">
-                           <div className="flex items-center justify-between bg-zinc-900 px-4 py-2 border-b border-zinc-800">
-                               <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">SVG Visual</span>
-                               <div className="flex items-center gap-2">
-                                   <CopyButton text={codeContent} />
-                                   <button 
-                                      onClick={() => downloadFile(`visual-${message.id}.svg`, codeContent)} 
-                                      className="p-1.5 hover:bg-zinc-800 rounded text-zinc-500 hover:text-white transition-colors" 
-                                      title="Download SVG"
-                                   >
-                                      <Download size={14} /> 
-                                   </button>
-                               </div>
-                           </div>
-                           {/* SVG RENDERER */}
-                           <div className="bg-white p-6 overflow-x-auto flex justify-center bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px]" dangerouslySetInnerHTML={{ __html: codeContent }} />
-                        </div>
-                     );
+                     return <LiveSVG code={codeContent} />;
                 }
     
                 const isProjectFile = !inline && (

@@ -68,9 +68,9 @@ const Sidebar: React.FC<Props> = ({
         <div className="p-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center text-white font-serif font-bold text-xs italic">
-              g(π)
+              π
             </div>
-            <span className="text-xl font-serif font-bold tracking-tight text-white">gpai</span>
+            <span className="text-xl font-serif font-bold tracking-tight text-white">G-Pai</span>
           </div>
           <button onClick={onClose} className="lg:hidden p-2 text-zinc-500"><Layout size={18} /></button>
         </div>

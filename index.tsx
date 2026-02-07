@@ -186,7 +186,7 @@ style.textContent = `
     }
 
     /* Force Clean White Background & Black Text */
-    body, #root, main, div {
+    body, #root, main, div, section, article {
         background-color: #ffffff !important;
         color: #000000 !important;
         background-image: none !important;
@@ -197,6 +197,10 @@ style.textContent = `
     /* Hide UI Elements */
     aside, header, .floating-controls, textarea, input, button, [role="dialog"], .input-area, .print\\:hidden {
         display: none !important;
+        opacity: 0 !important;
+        width: 0 !important;
+        height: 0 !important;
+        overflow: hidden !important;
     }
 
     /* Force visibility of Main Content */
@@ -229,6 +233,7 @@ style.textContent = `
         background-color: #f5f5f5 !important;
         color: #000 !important;
         border: 1px solid #ccc !important;
+        white-space: pre-wrap !important;
     }
 
     /* Paper Note Optimization for Print */
