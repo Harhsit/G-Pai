@@ -30,9 +30,6 @@ const App: React.FC = () => {
   
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  // Logo for Header
-  const LOGO_URI = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ea580c'/%3E%3Ctext x='50' y='65' font-family='serif' font-weight='bold' font-size='45' fill='black' text-anchor='middle'%3Eg(π)%3C/text%3E%3C/svg%3E";
-
   useEffect(() => {
     const chats = loadChats();
     setRecentChats(chats);
@@ -322,13 +319,13 @@ const App: React.FC = () => {
         {/* Ambient Background Layer */}
         <div className={`absolute inset-0 pointer-events-none z-0 ${getAmbientBackground()} opacity-50 transition-all duration-1000`}></div>
 
-        {/* Mobile Header - UPDATED: No Logo, Only Professional Text */}
+        {/* Mobile Header - PROFESSIONAL TEXT */}
         <header className="fixed top-0 left-0 right-0 h-14 bg-[var(--bg-sidebar)] border-b border-[var(--border-color)] flex items-center justify-between px-4 lg:hidden z-40">
            <button onClick={() => setIsSidebarOpen(true)} className="text-[var(--text-secondary)]">
               <Menu size={24} />
            </button>
            <div className="flex items-center justify-center">
-              <span className="text-xl font-serif font-bold tracking-tight text-[var(--text-primary)]">gpai</span>
+              <span className="text-2xl font-serif font-bold tracking-tight text-[var(--text-primary)]">gpai</span>
            </div>
            <button className="text-[var(--text-secondary)]">
               <Bell size={20} />
@@ -338,21 +335,28 @@ const App: React.FC = () => {
         {/* Chat Area */}
         <div 
             ref={chatContainerRef}
-            className="flex-1 overflow-y-auto pt-16 lg:pt-0 pb-32 scroll-smooth z-10 custom-scrollbar relative"
+            className="flex-1 overflow-y-auto pt-16 lg:pt-0 pb-32 scroll-smooth z-10 custom-scrollbar relative flex flex-col"
             onScroll={handleScroll}
         >
           {!currentChat ? (
-             <div className="min-h-full flex flex-col items-center justify-center p-4 text-center animate-reveal">
-                 {/* REPLACED: Simple Professional Text, No Logo, No Buttons */}
-                 <h1 className="text-6xl md:text-8xl font-serif font-bold tracking-tighter text-[var(--text-primary)] mb-6">
-                    gpai
+             <div className="flex-1 flex flex-col items-center justify-center p-4 text-center animate-reveal min-h-[60vh]">
+                 {/* Branding - Professional & Small at Top (as requested) */}
+                 <div className="mb-12">
+                     <span className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-[var(--text-primary)]">gpai</span>
+                 </div>
+                 
+                 {/* RESTORED ANIMATION */}
+                 <h1 className="text-3xl md:text-5xl font-bold font-serif mb-4 tracking-tight">
+                    <Typewriter words={['Chemistry', 'Physics', 'Calculus', 'Coding', 'Biology']} />
                  </h1>
-                 <p className="text-xl text-[var(--text-secondary)] font-light tracking-wide max-w-lg mx-auto leading-relaxed">
-                    Student Intelligence
+                 <p className="text-[var(--text-secondary)] max-w-md text-sm md:text-base leading-relaxed">
+                    Get a detailed, verified solution.
                  </p>
+                 
+                 {/* No Quick Buttons as requested */}
              </div>
           ) : (
-             <div className="max-w-3xl mx-auto p-4 space-y-6">
+             <div className="max-w-3xl mx-auto p-4 space-y-6 flex-1 w-full">
                 {currentChat.messages.map((msg, index) => (
                    <MessageBubble 
                       key={msg.id} 
@@ -364,7 +368,8 @@ const App: React.FC = () => {
                       chatMode={currentChat.mode}
                    />
                 ))}
-                <div className="h-4"></div>
+                {/* Spacer to prevent input overlap */}
+                <div className="h-16"></div>
              </div>
           )}
         </div>
@@ -411,8 +416,6 @@ const App: React.FC = () => {
                       // Filter based on options
                       if (msg.sender === Sender.User) {
                           if (!printOptions.includeProblemText) return null;
-                          // If image exists and we shouldn't print it, we need logic inside MessageBubble or here.
-                          // For simplicity, we rely on CSS hiding or just render all for now, assuming options usually mean "sections"
                       }
                       if (msg.sender === Sender.Bot && !printOptions.includeSolution) return null;
                       
