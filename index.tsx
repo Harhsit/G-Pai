@@ -172,31 +172,30 @@ style.textContent = `
     accent-color: var(--accent-orange);
   }
 
-  /* FIXED PRINT STYLES FOR PDF EXPORT */
+  /* --- FIXED PRINT STYLES FOR PDF EXPORT --- */
   @media print {
     @page {
-        margin: 0.5cm;
+        margin: 1cm;
         size: auto;
     }
 
-    /* Force Background Colors (CRITICAL FOR LINED PAPER) */
-    body {
-        background-color: white !important;
-        color: black !important;
-        height: auto !important;
-        overflow: visible !important;
+    * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
+        color-adjust: exact !important;
     }
-    
-    #root {
-        display: block !important;
-        overflow: visible !important;
+
+    /* Force Clean White Background & Black Text */
+    body, #root, main, div {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        background-image: none !important;
         height: auto !important;
+        overflow: visible !important;
     }
 
     /* Hide UI Elements */
-    aside, header, .floating-controls, textarea, input, button, [role="dialog"], .input-area {
+    aside, header, .floating-controls, textarea, input, button, [role="dialog"], .input-area, .print\\:hidden {
         display: none !important;
     }
 
@@ -211,48 +210,54 @@ style.textContent = `
         margin: 0 !important;
     }
     
-    /* Ensure content flows */
     .max-w-3xl {
         max-width: 100% !important;
         margin: 0 !important;
+        padding: 0 !important;
     }
 
-    /* Fix Scrollable areas */
-    .overflow-y-auto {
-        overflow: visible !important;
-        height: auto !important;
+    /* Specific overrides for Dark Mode containers to turn them white */
+    .bg-\\[var\\(--bg-sidebar\\)\\], .bg-\\[var\\(--bg-card\\)\\] {
+        background-color: #ffffff !important;
+        border: 1px solid #ddd !important;
+        color: #000 !important;
+        box-shadow: none !important;
+    }
+    
+    /* Code Blocks */
+    code, pre {
+        background-color: #f5f5f5 !important;
+        color: #000 !important;
+        border: 1px solid #ccc !important;
     }
 
     /* Paper Note Optimization for Print */
     .paper-note {
-       /* KEEP THE LINES IN PRINT */
-       background-color: #fdfbf7 !important;
-       background-image: repeating-linear-gradient(transparent, transparent 31px, #94a3b8 31px, #94a3b8 32px) !important;
-       color: #2c3e50 !important;
-       
-       border: 1px solid #ccc;
+       background-color: #fff !important;
+       /* Keep lines for paper notes if desired, or remove for cleaner print */
+       background-image: repeating-linear-gradient(transparent, transparent 31px, #ccc 31px, #ccc 32px) !important;
+       color: #000 !important;
+       border: 1px solid #000;
        box-shadow: none !important;
-       padding: 2rem 3rem 2rem 5rem !important;
-       margin-bottom: 2cm;
        page-break-inside: avoid;
     }
     
-    /* Keep Red Line in Print */
-    .paper-note::before { 
-        display: block !important;
-        content: '';
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 4rem;
-        width: 2px;
-        background-color: #fca5a5 !important;
-        z-index: 10;
+    /* Typography Overrides */
+    h1, h2, h3, h4, h5, h6, p, span, li, a {
+        color: #000 !important;
+        text-shadow: none !important;
     }
     
-    /* Ensure markdown text is black */
-    p, h1, h2, h3, li, code {
-        color: #2c3e50 !important;
+    /* Add Print Watermark */
+    body::after {
+        content: "Made by Harshit Yadav";
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        font-size: 10pt;
+        color: #999 !important;
+        padding: 10px;
+        background: white;
     }
   }
 `;

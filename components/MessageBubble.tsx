@@ -49,7 +49,7 @@ const extractCodeFiles = (markdown: string) => {
         const lang = (match[1] || 'text').toLowerCase();
         const content = match[2].trim();
         
-        if (!content || lang === 'mermaid' || lang === 'svg' || lang === 'text') continue;
+        if (!content || lang === 'mermaid' || lang === 'svg' || lang === 'text' || lang === 'xml') continue;
 
         let name = `file_${fileCounter}.${lang === 'javascript' ? 'js' : lang}`;
         const firstLine = content.split('\n')[0].trim();
@@ -174,20 +174,21 @@ const MessageBubble: React.FC<Props> = ({ message, settings, onExport, onSuggest
 
   const normalizedContent = normalizeMath(message.content);
 
-  // OPTIMIZED IMAGE REGEX
+  // OPTIMIZED IMAGE REGEX (Matches loosely spaced tags)
   const processedContent = normalizedContent.replace(
-      /:::image\s*\{\s*prompt\s*=\s*(["'])(.*?)\1(?:\s*,\s*aspect_ratio\s*=\s*["']([^"']+)["'])?\s*\}:::/g, 
+      /:::image\s*\{[\s\S]*?prompt\s*=\s*(["'])(.*?)\1[\s\S]*?\}:::/g, 
       (match, quote, prompt) => {
          const width = 1024;
          const height = 768;
          const seed = Math.floor(Math.random() * 100000);
+         // Build Pollinations URL
          let url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${width}&height=${height}&model=flux&nologo=true&seed=${seed}`;
          
          if (pollinationsKey) {
              url += `&api_key=${pollinationsKey}`;
          }
 
-         return `\n\n![Generated Image](${url})\n\n`;
+         return `\n\n![${prompt}](${url})\n\n`;
       }
   );
 
@@ -240,6 +241,7 @@ const MessageBubble: React.FC<Props> = ({ message, settings, onExport, onSuggest
                   return <div className="print-ai-visual"><MermaidDiagram chart={codeContent} /></div>;
                 }
     
+                // IMPROVED SVG DETECTION: Checks xml, html, and svg language tags
                 const isSvg = !inline && (
                     (lang === 'svg' || lang === 'xml' || lang === 'html') &&
                     (trimmedContent.startsWith('<svg') || trimmedContent.includes('xmlns="http://www.w3.org/2000/svg"'))

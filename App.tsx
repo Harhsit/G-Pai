@@ -8,7 +8,7 @@ import Typewriter from './components/Typewriter';
 import { SidebarMode, ChatSession, Message, Sender, AppSettings } from './types';
 import { streamAgenticResponse, verifySolution, fileToBase64, getFollowUpQuestions, generateChatTitle } from './services/geminiService';
 import { saveChats, loadChats, createNewSession, loadSettings, saveSettings } from './services/storageService';
-import { Layout, Bell, Menu } from 'lucide-react';
+import { Layout, Bell, Menu, Heart } from 'lucide-react';
 
 const App: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -323,8 +323,8 @@ const App: React.FC = () => {
     const { title, subtitle } = headers[mode];
 
     return (
-      <div className="flex-1 flex flex-col items-center justify-center p-6 animate-reveal pb-40">
-        <div className="max-w-3xl w-full flex flex-col items-center">
+      <div className="flex-1 flex flex-col items-center justify-center p-6 animate-reveal pb-40 relative">
+        <div className="max-w-3xl w-full flex flex-col items-center z-10">
           <div className="relative mb-8 text-center px-4">
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif font-bold text-white tracking-tight leading-tight min-h-[1.2em]">
               {title}
@@ -332,6 +332,11 @@ const App: React.FC = () => {
           </div>
           <p className="text-zinc-500 mb-10 text-lg text-center px-4">{subtitle}</p>
           <InputArea isHome onSend={handleSendMessage} isLoading={isLoading} onStop={stopGeneration} settings={appSettings} onSettingsChange={updateSettings} />
+        </div>
+
+        {/* Home Screen Watermark */}
+        <div className="absolute bottom-4 opacity-50 text-zinc-600 font-mono text-xs flex items-center gap-2">
+            <Heart size={12} className="text-orange-900" /> Made by Harshit Yadav
         </div>
       </div>
     );

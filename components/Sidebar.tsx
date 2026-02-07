@@ -13,7 +13,8 @@ import {
   Layout,
   ChevronRight,
   UserCircle2,
-  Trash2
+  Trash2,
+  Heart
 } from 'lucide-react';
 
 interface Props {
@@ -155,6 +156,11 @@ const Sidebar: React.FC<Props> = ({
             <Settings size={18} />
             <span className="text-sm font-medium">Settings</span>
           </button>
+          
+          {/* Watermark in Sidebar */}
+          <div className="px-3 py-1 text-[10px] text-zinc-600 font-mono flex items-center gap-1 opacity-70">
+             <Heart size={10} className="text-orange-900" /> Made by Harshit Yadav
+          </div>
 
           <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)]">
              <div className="w-10 h-10 rounded-full bg-orange-900/20 text-orange-500 flex items-center justify-center border border-orange-500/20">

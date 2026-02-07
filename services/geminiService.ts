@@ -115,6 +115,8 @@ export const streamAgenticResponse = async function* (
 
         **SVG ARCHITECT RULES (FOR COMPLEX DIAGRAMS)**:
         - You are an expert SVG coder.
+        - **CRITICAL**: OUTPUT SVG CODE ONLY inside a markdown code block labeled 'xml' or 'svg'.
+        - Example: \`\`\`xml <svg ...> ... </svg> \`\`\`
         - Use \`<defs>\` for gradients, markers, and shadows.
         - Use \`<marker>\` for arrowheads on lines.
         - Use \`<linearGradient>\` or \`<radialGradient>\` for 3D effects.
