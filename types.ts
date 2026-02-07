@@ -47,6 +47,7 @@ export interface AppSettings {
   // Personalization
   userName: string;
   userRole: string;
+  userContext: string; // New: AI analysis of user behavior/preferences
   fontSize: 'small' | 'medium' | 'large';
   spacingLevel: 'compact' | 'comfortable' | 'spacious';
   
@@ -83,9 +84,11 @@ export interface AppSettings {
   pollinationsApiKey?: string;
   
   // UI Customization
-  uiTheme: 'default' | 'forest' | 'ocean';
-  ambientGlow: 'none' | 'blue' | 'red' | 'green' | 'orange';
-  ambientContrast: number; // 0.05 to 0.3
+  uiTheme: 'default' | 'forest' | 'ocean' | 'midnight';
+  accentColor: 'orange' | 'blue' | 'green' | 'purple' | 'pink';
+  bubbleStyle: 'modern' | 'glass' | 'retro';
+  ambientGlow: 'none' | 'blue' | 'red' | 'green' | 'orange' | 'purple';
+  ambientContrast: number; // 0.05 to 0.5
 }
 
 export interface GenerationResult {

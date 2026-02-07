@@ -127,9 +127,9 @@ const ThinkingAnimation = () => {
         <div className="pl-4 py-6 animate-reveal">
            <div className="flex items-center gap-3">
                <div className="flex items-center gap-1">
-                   <span className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-                   <span className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-                   <span className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-bounce"></span>
+                   <span className="w-1.5 h-1.5 bg-[var(--accent-color)] rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                   <span className="w-1.5 h-1.5 bg-[var(--accent-color)] rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                   <span className="w-1.5 h-1.5 bg-[var(--accent-color)] rounded-full animate-bounce"></span>
                </div>
                <span className="text-sm font-mono text-zinc-500 animate-pulse">{phrases[index]}</span>
            </div>
@@ -185,7 +185,11 @@ const MessageBubble: React.FC<Props> = ({ message, settings, onExport, onSuggest
       alert('Copied to clipboard!');
     }
   };
-
+  
+  // Resolve bubble class based on settings
+  const bubbleStyle = settings?.bubbleStyle || 'modern';
+  let bubbleClass = `bubble-${bubbleStyle}`;
+  
   if (!isBot) {
     return (
       <div className="space-y-4 animate-reveal print:hidden">
@@ -193,7 +197,7 @@ const MessageBubble: React.FC<Props> = ({ message, settings, onExport, onSuggest
            <div className="flex items-center gap-2 px-3 py-1 bg-[var(--bg-card)] rounded-full text-[10px] font-bold text-zinc-400 uppercase tracking-widest border border-zinc-700/50">User</div>
         </div>
         <div className="mt-4">
-          <div className="bg-[var(--bg-sidebar)] border border-zinc-800/50 rounded-[2rem] rounded-tl-sm p-6 md:p-8 relative shadow-sm">
+          <div className={`rounded-[2rem] rounded-tl-sm p-6 md:p-8 relative shadow-sm ${bubbleStyle === 'modern' ? 'user-bubble-modern' : bubbleClass}`}>
             {message.attachmentUrl && (
               <div className="print-user-image mb-6 rounded-xl overflow-hidden border border-zinc-800 bg-[var(--bg-card)]">
                  <div className="px-4 py-2 bg-[var(--bg-main)] border-b border-zinc-800 flex items-center gap-2 text-xs text-zinc-400">
@@ -242,13 +246,13 @@ const MessageBubble: React.FC<Props> = ({ message, settings, onExport, onSuggest
   const isNoteMode = chatMode === SidebarMode.Note;
   const containerClass = isNoteMode 
       ? "paper-note text-[#2c3e50] font-hand" 
-      : "print:text-black px-1 md:px-2 min-h-[100px] font-serif";
+      : `print:text-black px-1 md:px-2 min-h-[100px] font-serif ${bubbleStyle === 'retro' ? 'font-mono' : ''}`;
 
   return (
     <div className="space-y-2 animate-reveal group">
       <div className="flex items-center justify-between pb-2 border-b border-transparent group-hover:border-[var(--border-color)] transition-colors print:border-black pt-2">
         <h3 className="text-sm font-bold text-zinc-500 flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-color)]"></span>
             G-Pai
         </h3>
         <span className="text-[10px] text-zinc-700">{new Date(message.timestamp).toLocaleTimeString()}</span>
@@ -265,12 +269,12 @@ const MessageBubble: React.FC<Props> = ({ message, settings, onExport, onSuggest
                 if (files.length > 0) {
                     return (
                         <div key={index} className="my-8 rounded-xl border border-zinc-800 bg-[#09090b] shadow-2xl overflow-hidden relative group/terminal">
-                            <div className="h-1 bg-gradient-to-r from-orange-600 to-orange-400 w-full" />
+                            <div className="h-1 bg-gradient-to-r from-[var(--accent-color)] to-orange-400 w-full" />
                             <div className="p-6">
                                 <div className="flex items-center justify-between mb-6">
                                     <div className="flex items-center gap-3">
                                         <div className="w-10 h-10 bg-zinc-900 rounded-lg flex items-center justify-center border border-zinc-800">
-                                            <LayoutTemplate className="text-orange-500" size={20} />
+                                            <LayoutTemplate className="text-[var(--accent-color)]" size={20} />
                                         </div>
                                         <div>
                                             <h4 className="text-sm font-bold text-white tracking-wide">AI Terminal View</h4>
@@ -390,13 +394,13 @@ const MessageBubble: React.FC<Props> = ({ message, settings, onExport, onSuggest
                         },
                         // ... other markdown components (h1, h2, table, etc) ...
                         h1: ({node, ...props}) => <h1 className={isNoteMode ? "text-3xl text-zinc-900 border-b border-red-200 mb-4" : "text-3xl font-bold text-[var(--text-primary)] mt-12 mb-6 pt-10 border-t border-[var(--border-color)] first:mt-0 first:pt-0 first:border-0"} {...props} />,
-                        h2: ({node, ...props}) => <h2 className={isNoteMode ? "text-2xl text-zinc-800 mt-6 mb-2 underline decoration-red-300" : "text-xl font-bold text-[var(--text-primary)] mt-10 mb-4 flex items-center gap-2 before:content-[''] before:block before:w-1 before:h-6 before:bg-orange-500 before:rounded-full"} {...props} />,
+                        h2: ({node, ...props}) => <h2 className={isNoteMode ? "text-2xl text-zinc-800 mt-6 mb-2 underline decoration-red-300" : "text-xl font-bold text-[var(--text-primary)] mt-10 mb-4 flex items-center gap-2 before:content-[''] before:block before:w-1 before:h-6 before:bg-[var(--accent-color)] before:rounded-full"} {...props} />,
                         h3: ({node, ...props}) => <h3 className={isNoteMode ? "text-xl text-zinc-800 mt-4 mb-2 font-bold" : "text-lg font-bold text-[var(--text-primary)] mt-8 mb-3"} {...props} />,
                         p: ({node, ...props}) => <p className={isNoteMode ? "mb-0" : "text-base md:text-lg leading-relaxed text-[var(--text-secondary)] mb-6"} {...props} />,
-                        ul: ({node, ...props}) => <ul className={isNoteMode ? "list-disc pl-5" : "list-disc pl-6 space-y-2 mb-8 text-[var(--text-secondary)] marker:text-orange-500"} {...props} />,
+                        ul: ({node, ...props}) => <ul className={isNoteMode ? "list-disc pl-5" : "list-disc pl-6 space-y-2 mb-8 text-[var(--text-secondary)] marker:text-[var(--accent-color)]"} {...props} />,
                         ol: ({node, ...props}) => <ol className={isNoteMode ? "list-decimal pl-5" : "list-decimal pl-6 space-y-4 mb-8 text-[var(--text-secondary)] marker:text-zinc-500 marker:font-bold"} {...props} />,
                         li: ({node, ...props}) => <li className={isNoteMode ? "pl-1" : "text-base md:text-lg pl-2"} {...props} />,
-                        blockquote: ({node, ...props}) => <blockquote className={isNoteMode ? "border-l-4 border-blue-400 pl-4 py-1 my-4 italic text-gray-600 bg-blue-50/50" : "border-l-4 border-orange-600/50 pl-6 py-2 my-8 bg-[var(--bg-card)] rounded-r-xl italic text-zinc-300"} {...props} />,
+                        blockquote: ({node, ...props}) => <blockquote className={isNoteMode ? "border-l-4 border-blue-400 pl-4 py-1 my-4 italic text-gray-600 bg-blue-50/50" : "border-l-4 border-[var(--accent-color)] pl-6 py-2 my-8 bg-[var(--bg-card)] rounded-r-xl italic text-zinc-300"} {...props} />,
                         table: ({node, ...props}) => <div className={isNoteMode ? "overflow-x-auto my-4 border border-gray-400" : "overflow-x-auto my-8 rounded-xl border border-[var(--border-color)]"}><table className="w-full border-collapse text-left" {...props} /></div>,
                         th: ({node, ...props}) => <th className={isNoteMode ? "border-b border-gray-400 p-2 font-bold text-black bg-gray-200" : "border-b border-[var(--border-color)] p-4 font-bold text-white bg-[var(--bg-card)] text-sm uppercase tracking-wider"} {...props} />,
                         td: ({node, ...props}) => <td className={isNoteMode ? "border-b border-gray-200 p-2 text-black" : "border-b border-zinc-800/50 p-4 text-zinc-400 text-sm"} {...props} />,
@@ -415,13 +419,13 @@ const MessageBubble: React.FC<Props> = ({ message, settings, onExport, onSuggest
          {/* ... suggestions ... */}
          {message.suggestions && message.suggestions.length > 0 && !isStreaming && (
             <div className="mb-6 animate-reveal">
-                <div className="flex items-center gap-2 text-xs font-bold text-orange-500 uppercase tracking-widest mb-3">
+                <div className="flex items-center gap-2 text-xs font-bold text-[var(--accent-color)] uppercase tracking-widest mb-3">
                    <Sparkles size={12} /> Next Steps
                 </div>
                 <div className="grid gap-2">
                     {message.suggestions.map((suggestion, idx) => (
-                        <button key={idx} onClick={() => onSuggestionClick && onSuggestionClick(suggestion)} className="w-full text-left p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-orange-500/50 hover:bg-zinc-800/50 transition-all text-sm text-[var(--text-secondary)] hover:text-white flex items-center justify-between group/btn">
-                           <span>{suggestion}</span><ChevronRight size={14} className="opacity-0 group-hover/btn:opacity-100 text-orange-500 transition-opacity" />
+                        <button key={idx} onClick={() => onSuggestionClick && onSuggestionClick(suggestion)} className="w-full text-left p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--accent-color)] hover:bg-zinc-800/50 transition-all text-sm text-[var(--text-secondary)] hover:text-white flex items-center justify-between group/btn">
+                           <span>{suggestion}</span><ChevronRight size={14} className="opacity-0 group-hover/btn:opacity-100 text-[var(--accent-color)] transition-opacity" />
                         </button>
                     ))}
                 </div>

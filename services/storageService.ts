@@ -47,6 +47,7 @@ export const loadSettings = (): AppSettings => {
   const defaults: AppSettings = {
     userName: 'Student',
     userRole: 'Learner',
+    userContext: '', // Default empty context
     fontSize: 'medium',
     spacingLevel: 'comfortable',
     detailLevel: 'balanced',
@@ -63,9 +64,13 @@ export const loadSettings = (): AppSettings => {
     visualDensity: 'comprehensive',
     visualBackground: 'white',
     visualFormat: 'auto',
+    
+    // Appearance Defaults
     uiTheme: 'default',
-    ambientGlow: 'none',
-    ambientContrast: 0.1,
+    accentColor: 'orange',
+    bubbleStyle: 'modern',
+    ambientGlow: 'orange',
+    ambientContrast: 0.15,
     
     // Image Gen Defaults
     enableImageGeneration: true,

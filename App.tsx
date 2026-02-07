@@ -298,7 +298,7 @@ const App: React.FC = () => {
     const RedTypewriter = () => (
         <span className="inline-block min-w-[20px]">
             Deep Dive into{' '}
-            <span className="text-red-500">
+            <span className="text-red-500" style={{ color: 'var(--accent-color)' }}>
                 <Typewriter words={['Physics', 'Biology', 'Chemistry', 'Mathematics', 'Arithmetic']} staticText="" />
             </span>
         </span>
@@ -349,6 +349,7 @@ const App: React.FC = () => {
     <div 
         className={`flex h-screen bg-[var(--bg-main)] text-[var(--text-primary)] overflow-hidden font-sans ${glowClass}`}
         data-theme={appSettings.uiTheme}
+        data-accent={appSettings.accentColor}
         style={{ '--ambient-opacity': appSettings.ambientContrast || 0.1 } as React.CSSProperties}
     >
       <div className="print:hidden h-full flex">

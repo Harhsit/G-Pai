@@ -53,8 +53,8 @@ const Sidebar: React.FC<Props> = ({
   userName,
   userRole
 }) => {
-  // Logo Data URI to match the favicon
-  const LOGO_URI = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23ea580c'/%3E%3Ctext x='50' y='68' font-family='serif' font-size='45' font-weight='bold' text-anchor='middle' fill='black'%3Eg(%CF%80)%3C/text%3E%3C/svg%3E";
+  // Brand New Modern Graphical Logo
+  const LOGO_URI = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fb923c'/%3E%3Cstop offset='100%25' stop-color='%23ea580c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23g)'/%3E%3Cpath d='M28 38h44v-6h-44z' fill='white'/%3E%3Cpath d='M35 38v34a4 4 0 0 0 4 4h2v-38h-6zM60 38v28a8 8 0 0 1-8 8h-2v6h2a14 14 0 0 0 14-14v-28h-6z' fill='white'/%3E%3Ctext x='78' y='82' font-family='sans-serif' font-weight='bold' font-size='32' fill='white' opacity='0.9' style='text-shadow: 2px 2px 0px rgba(0,0,0,0.2);'%3Eg%3C/text%3E%3C/svg%3E";
 
   return (
     <>
@@ -69,8 +69,11 @@ const Sidebar: React.FC<Props> = ({
         {/* Header Section */}
         <div className="p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src={LOGO_URI} alt="Logo" className="w-8 h-8 rounded-md shadow-lg shadow-orange-900/20" />
-            <span className="text-xl font-serif font-bold tracking-tight text-white">g(π)</span>
+            <img src={LOGO_URI} alt="Logo" className="w-10 h-10 shadow-xl shadow-orange-900/20 hover:scale-110 transition-transform duration-300" />
+            <div className="flex flex-col">
+                 <span className="text-xl font-sans font-bold tracking-tight text-white leading-none">g(π)</span>
+                 <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">Student AI</span>
+            </div>
           </div>
           <button onClick={onClose} className="lg:hidden p-2 text-zinc-500"><Layout size={18} /></button>
         </div>
@@ -81,7 +84,7 @@ const Sidebar: React.FC<Props> = ({
             onClick={onNewChat}
             className="w-full flex items-center gap-3 px-4 py-3 bg-[var(--bg-card)] hover:bg-zinc-800 text-zinc-300 rounded-xl transition-all border border-transparent hover:border-zinc-800"
           >
-            <Plus size={18} className="text-zinc-500" />
+            <Plus size={18} style={{ color: 'var(--accent-color)' }} />
             <span className="text-sm font-medium">New problem</span>
           </button>
         </div>
@@ -101,11 +104,11 @@ const Sidebar: React.FC<Props> = ({
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <item.icon size={18} className={isActive ? 'text-white' : 'text-zinc-500'} />
+                  <item.icon size={18} style={{ color: isActive ? 'var(--accent-color)' : undefined }} className={!isActive ? 'text-zinc-500' : ''} />
                   <span className="text-sm font-medium">{item.label}</span>
                 </div>
                 {item.isNew && (
-                  <span className="text-[10px] font-bold text-orange-500 bg-orange-500/10 px-1.5 py-0.5 rounded uppercase tracking-tighter">NEW</span>
+                  <span className="text-[10px] font-bold text-black bg-[var(--accent-color)] px-1.5 py-0.5 rounded uppercase tracking-tighter">NEW</span>
                 )}
               </button>
             );
@@ -163,7 +166,7 @@ const Sidebar: React.FC<Props> = ({
           </div>
 
           <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)]">
-             <div className="w-10 h-10 rounded-full bg-orange-900/20 text-orange-500 flex items-center justify-center border border-orange-500/20">
+             <div className="w-10 h-10 rounded-full bg-[var(--bg-main)] flex items-center justify-center border border-[var(--border-color)]" style={{ color: 'var(--accent-color)' }}>
                <UserCircle2 size={24} />
              </div>
              <div className="flex-1 min-w-0">

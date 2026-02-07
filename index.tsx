@@ -1,3 +1,4 @@
+
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
@@ -5,7 +6,7 @@ import App from './App';
 const style = document.createElement('style');
 style.textContent = `
   :root {
-    --accent-orange: #ea580c;
+    --accent-color: #ea580c; /* Default Orange */
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     
     /* Default Theme (Zinc/Black) */
@@ -16,25 +17,47 @@ style.textContent = `
     --text-primary: #e4e4e7;
     --text-secondary: #a1a1aa;
     
+    /* Bubble Colors */
+    --bubble-user: #27272a;
+    --bubble-bot: #18181b;
+    
     /* Dynamic Ambient Opacity - controlled via inline style in App */
     --ambient-opacity: 0.1; 
   }
 
   [data-theme='forest'] {
-    --bg-main: #0c100c; /* Very Dark Green/Gray */
+    --bg-main: #0c100c;
     --bg-sidebar: #111611;
     --bg-card: #1a201a;
     --border-color: #243024;
-    --accent-orange: #4ade80; /* Switch accent to Green */
+    --bubble-user: #243024;
+    --bubble-bot: #1a201a;
   }
 
   [data-theme='ocean'] {
-    --bg-main: #0b0e14; /* Very Dark Blue/Gray */
+    --bg-main: #0b0e14; 
     --bg-sidebar: #11141c;
     --bg-card: #1b2028;
     --border-color: #1e293b;
-    --accent-orange: #38bdf8; /* Switch accent to Sky Blue */
+    --bubble-user: #1e293b;
+    --bubble-bot: #1b2028;
   }
+  
+  [data-theme='midnight'] {
+    --bg-main: #000000;
+    --bg-sidebar: #050505;
+    --bg-card: #0a0a0a;
+    --border-color: #1f1f1f;
+    --bubble-user: #1a1a1a;
+    --bubble-bot: #0a0a0a;
+  }
+
+  /* ACCENT COLORS */
+  [data-accent='orange'] { --accent-color: #ea580c; }
+  [data-accent='blue'] { --accent-color: #3b82f6; }
+  [data-accent='green'] { --accent-color: #22c55e; }
+  [data-accent='purple'] { --accent-color: #a855f7; }
+  [data-accent='pink'] { --accent-color: #ec4899; }
 
   body {
     margin: 0;
@@ -118,16 +141,19 @@ style.textContent = `
 
   /* Ambient Glow Backgrounds */
   .ambient-glow-blue {
-    background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, var(--ambient-opacity)) 0%, transparent 50%);
+    background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, var(--ambient-opacity)) 0%, transparent 60%);
   }
   .ambient-glow-red {
-    background: radial-gradient(circle at 50% 50%, rgba(248, 113, 113, var(--ambient-opacity)) 0%, transparent 50%);
+    background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, var(--ambient-opacity)) 0%, transparent 60%);
   }
   .ambient-glow-green {
-    background: radial-gradient(circle at 50% 50%, rgba(74, 222, 128, var(--ambient-opacity)) 0%, transparent 50%);
+    background: radial-gradient(circle at 50% 50%, rgba(34, 197, 94, var(--ambient-opacity)) 0%, transparent 60%);
   }
   .ambient-glow-orange {
-    background: radial-gradient(circle at 50% 50%, rgba(234, 88, 12, var(--ambient-opacity)) 0%, transparent 50%);
+    background: radial-gradient(circle at 50% 50%, rgba(234, 88, 12, var(--ambient-opacity)) 0%, transparent 60%);
+  }
+  .ambient-glow-purple {
+    background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, var(--ambient-opacity)) 0%, transparent 60%);
   }
 
   @keyframes reveal {
@@ -169,101 +195,43 @@ style.textContent = `
   }
 
   input[type="range"] {
-    accent-color: var(--accent-orange);
+    accent-color: var(--accent-color);
+  }
+  
+  /* Bubble Styles */
+  .bubble-modern {
+    background-color: var(--bg-sidebar);
+    border: 1px solid var(--border-color);
+  }
+  .bubble-glass {
+    background-color: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .bubble-retro {
+    background-color: var(--bg-main);
+    border: 1px solid var(--accent-color);
+    box-shadow: 4px 4px 0px var(--accent-color);
+  }
+  
+  .user-bubble-modern {
+     background-color: var(--bg-card);
+     border: 1px solid var(--border-color);
   }
 
   /* --- FIXED PRINT STYLES FOR PDF EXPORT --- */
   @media print {
-    @page {
-        margin: 1cm;
-        size: auto;
-    }
-
-    * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        color-adjust: exact !important;
-    }
-
-    /* Force Clean White Background & Black Text */
-    body, #root, main, div, section, article {
-        background-color: #ffffff !important;
-        color: #000000 !important;
-        background-image: none !important;
-        height: auto !important;
-        overflow: visible !important;
-    }
-
-    /* Hide UI Elements */
-    aside, header, .floating-controls, textarea, input, button, [role="dialog"], .input-area, .print\\:hidden {
-        display: none !important;
-        opacity: 0 !important;
-        width: 0 !important;
-        height: 0 !important;
-        overflow: hidden !important;
-    }
-
-    /* Force visibility of Main Content */
-    main {
-        position: static !important;
-        overflow: visible !important;
-        height: auto !important;
-        width: 100% !important;
-        display: block !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-    
-    .max-w-3xl {
-        max-width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    /* Specific overrides for Dark Mode containers to turn them white */
-    .bg-\\[var\\(--bg-sidebar\\)\\], .bg-\\[var\\(--bg-card\\)\\] {
-        background-color: #ffffff !important;
-        border: 1px solid #ddd !important;
-        color: #000 !important;
-        box-shadow: none !important;
-    }
-    
-    /* Code Blocks */
-    code, pre {
-        background-color: #f5f5f5 !important;
-        color: #000 !important;
-        border: 1px solid #ccc !important;
-        white-space: pre-wrap !important;
-    }
-
-    /* Paper Note Optimization for Print */
-    .paper-note {
-       background-color: #fff !important;
-       /* Keep lines for paper notes if desired, or remove for cleaner print */
-       background-image: repeating-linear-gradient(transparent, transparent 31px, #ccc 31px, #ccc 32px) !important;
-       color: #000 !important;
-       border: 1px solid #000;
-       box-shadow: none !important;
-       page-break-inside: avoid;
-    }
-    
-    /* Typography Overrides */
-    h1, h2, h3, h4, h5, h6, p, span, li, a {
-        color: #000 !important;
-        text-shadow: none !important;
-    }
-    
-    /* Add Print Watermark */
-    body::after {
-        content: "Made by Harshit Yadav";
-        position: fixed;
-        bottom: 0;
-        right: 0;
-        font-size: 10pt;
-        color: #999 !important;
-        padding: 10px;
-        background: white;
-    }
+    @page { margin: 1cm; size: auto; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+    body, #root, main, div, section, article { background-color: #ffffff !important; color: #000000 !important; background-image: none !important; height: auto !important; overflow: visible !important; }
+    aside, header, .floating-controls, textarea, input, button, [role="dialog"], .input-area, .print\\:hidden { display: none !important; opacity: 0 !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
+    main { position: static !important; overflow: visible !important; height: auto !important; width: 100% !important; display: block !important; padding: 0 !important; margin: 0 !important; }
+    .max-w-3xl { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .bg-\\[var\\(--bg-sidebar\\)\\], .bg-\\[var\\(--bg-card\\)\\] { background-color: #ffffff !important; border: 1px solid #ddd !important; color: #000 !important; box-shadow: none !important; }
+    code, pre { background-color: #f5f5f5 !important; color: #000 !important; border: 1px solid #ccc !important; white-space: pre-wrap !important; }
+    .paper-note { background-color: #fff !important; background-image: repeating-linear-gradient(transparent, transparent 31px, #ccc 31px, #ccc 32px) !important; color: #000 !important; border: 1px solid #000; box-shadow: none !important; page-break-inside: avoid; }
+    h1, h2, h3, h4, h5, h6, p, span, li, a { color: #000 !important; text-shadow: none !important; }
+    body::after { content: "Made by Harshit Yadav"; position: fixed; bottom: 0; right: 0; font-size: 10pt; color: #999 !important; padding: 10px; background: white; }
   }
 `;
 document.head.appendChild(style);
