@@ -11,7 +11,7 @@ mermaid.initialize({
   startOnLoad: false,
   theme: 'base',
   securityLevel: 'loose',
-  suppressErrorRendering: true,
+  // suppressErrorRendering removed to fix build error
   fontFamily: 'Inter, sans-serif',
   themeVariables: {
     primaryColor: '#ffedd5', // Orange-100
