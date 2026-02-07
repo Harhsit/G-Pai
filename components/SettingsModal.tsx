@@ -1,7 +1,8 @@
 
 import React, { useState } from 'react';
-import { X, User, Save, Palette, ToggleLeft, ToggleRight, ShieldAlert, RefreshCw, Sparkles, MessageSquare, Sun, Monitor, FileKey } from 'lucide-react';
+import { X, User, Save, Palette, ToggleLeft, ToggleRight, ShieldAlert, RefreshCw, Sparkles, MessageSquare, Sun, Monitor, FileKey, Zap } from 'lucide-react';
 import { AppSettings } from '../types';
+import { resetPuterSession } from '../services/storageService';
 
 interface Props {
   isOpen: boolean;
@@ -15,12 +16,20 @@ const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, setti
   if (!isOpen) return null;
 
   const [activeTab, setActiveTab] = useState<'profile' | 'visuals' | 'system'>('profile');
+  const [isResetting, setIsResetting] = useState(false);
 
   const handleSettingChange = (key: keyof AppSettings, value: any) => {
     onSaveSettings({
       ...settings,
       [key]: value
     });
+  };
+
+  const handleResetSession = async () => {
+      if (confirm("This will refresh your connection ID to bypass limits. Your chats will be saved, but the page will reload. Continue?")) {
+          setIsResetting(true);
+          await resetPuterSession();
+      }
   };
 
   const tabs = [
@@ -195,6 +204,26 @@ const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, setti
                 {/* --- SYSTEM TAB --- */}
                 {activeTab === 'system' && (
                     <div className="space-y-6 animate-reveal">
+                         {/* BYPASS LIMITS */}
+                         <div className="p-4 rounded-lg border border-blue-900/30 bg-blue-900/10">
+                            <h3 className="text-sm font-bold text-blue-400 mb-2 flex items-center gap-2">
+                                <Zap size={16} /> Bypass Limits
+                            </h3>
+                            <p className="text-xs text-[var(--text-secondary)] mb-4">
+                                If you are hitting usage limits on the AI, you can reset your session ID. 
+                                <br/><span className="text-white font-medium">Your chat history will be preserved.</span>
+                            </p>
+                            <button 
+                                onClick={handleResetSession}
+                                disabled={isResetting}
+                                className="w-full px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition-all shadow-lg shadow-blue-900/20 flex items-center justify-center gap-2"
+                            >
+                                <RefreshCw size={14} className={isResetting ? "animate-spin" : ""} />
+                                {isResetting ? "Resetting..." : "Reset ID / Refresh Limit"}
+                            </button>
+                        </div>
+
+                        {/* DANGER ZONE */}
                         <div className="p-4 rounded-lg border border-red-900/30 bg-red-900/10">
                             <h3 className="text-sm font-bold text-red-500 mb-2 flex items-center gap-2">
                                 <ShieldAlert size={16} /> Danger Zone

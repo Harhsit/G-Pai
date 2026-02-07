@@ -1,5 +1,6 @@
+
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowUp, Camera, Paperclip, Globe, ChevronDown, Layout, X, Image as ImageIcon, Zap, Square, RotateCcw, BrainCircuit, Sparkles, Beaker, Star } from 'lucide-react';
+import { ArrowUp, Camera, Paperclip, Globe, ChevronDown, Layout, X, Image as ImageIcon, Zap, Square, RotateCcw, BrainCircuit, Sparkles, Beaker, Star, BookOpen, Quote, Bug } from 'lucide-react';
 import { AppSettings } from '../types';
 
 interface Props {
@@ -13,6 +14,15 @@ interface Props {
   onRetry?: () => void;
 }
 
+const TEMPLATES = [
+    { label: "Summarize", icon: BookOpen, prompt: "Summarize the key takeaways of the following concept: " },
+    { label: "Explain Like I'm 5", icon: Star, prompt: "Explain this topic like I am 5 years old: " },
+    { label: "Debug Code", icon: Bug, prompt: "Find the bugs in the following code and explain how to fix them:\n\n" },
+    { label: "Deep Analyze", icon: BrainCircuit, prompt: "Perform a deep, structural analysis of: " },
+    { label: "Create Quiz", icon: Beaker, prompt: "Create a 5-question multiple choice quiz about: " },
+    { label: "Essay Outline", icon: Layout, prompt: "Create a detailed essay outline for the topic: " },
+];
+
 const InputArea: React.FC<Props> = ({ onSend, isLoading = false, onStop, placeholderText, isHome, settings, onSettingsChange, onRetry }) => {
   const [text, setText] = useState('');
   const [isSearchEnabled, setIsSearchEnabled] = useState(false);
@@ -20,6 +30,7 @@ const InputArea: React.FC<Props> = ({ onSend, isLoading = false, onStop, placeho
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [showModelMenu, setShowModelMenu] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Auto-detect YouTube links
@@ -81,6 +92,11 @@ const InputArea: React.FC<Props> = ({ onSend, isLoading = false, onStop, placeho
         puterModelId: modelId
     });
     setShowModelMenu(false);
+  };
+
+  const handleTemplateSelect = (prompt: string) => {
+      setText(prompt);
+      setShowTemplates(false);
   };
 
   // --- UPDATED MODEL LIST PER USER REQUEST ---
@@ -167,8 +183,39 @@ const InputArea: React.FC<Props> = ({ onSend, isLoading = false, onStop, placeho
         />
 
         <div className="flex items-center justify-between mt-2 pl-1">
-          <div className="flex items-center gap-0.5 md:gap-1">
-            <button className="p-2 text-zinc-500 hover:text-white hover:bg-zinc-800 rounded-full hidden md:block" title="Templates"><Layout size={18} /></button>
+          <div className="flex items-center gap-0.5 md:gap-1 relative">
+            
+            {/* Template Button */}
+            <div className="relative">
+                <button 
+                    onClick={() => setShowTemplates(!showTemplates)}
+                    className={`p-2 rounded-full hidden md:block transition-colors ${showTemplates ? 'text-[var(--accent-color)] bg-zinc-800' : 'text-zinc-500 hover:text-white hover:bg-zinc-800'}`} 
+                    title="Templates"
+                >
+                    <Layout size={18} />
+                </button>
+                {showTemplates && (
+                     <>
+                        <div className="fixed inset-0 z-40" onClick={() => setShowTemplates(false)} />
+                        <div className="absolute bottom-full left-0 mb-3 w-56 bg-[#121212] border border-zinc-800 rounded-xl shadow-2xl overflow-hidden z-50 animate-reveal flex flex-col p-1">
+                             <div className="px-3 py-2 text-[10px] font-bold text-zinc-500 uppercase tracking-widest bg-zinc-900/50 mb-1 rounded-t-lg">
+                                Quick Starters
+                             </div>
+                             {TEMPLATES.map((t, i) => (
+                                 <button
+                                    key={i}
+                                    onClick={() => handleTemplateSelect(t.prompt)}
+                                    className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-zinc-800 text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-3 transition-colors"
+                                 >
+                                    <t.icon size={14} className="text-[var(--accent-color)]" />
+                                    {t.label}
+                                 </button>
+                             ))}
+                        </div>
+                     </>
+                )}
+            </div>
+
             <button className="p-2 text-zinc-500 hover:text-white hover:bg-zinc-800 rounded-full" onClick={() => fileInputRef.current?.click()} disabled={isLoading}><Paperclip size={18} /></button>
             <button className="p-2 text-zinc-500 hover:text-white hover:bg-zinc-800 rounded-full" onClick={() => fileInputRef.current?.click()} disabled={isLoading}><Camera size={18} /></button>
             

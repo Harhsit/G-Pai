@@ -90,3 +90,57 @@ export const createNewSession = (mode: any): ChatSession => ({
   mode: mode,
   lastUpdated: Date.now(),
 });
+
+/**
+ * Resets the Puter.js session ID by clearing browser storage
+ * while preserving the user's chat history and settings.
+ */
+export const resetPuterSession = async () => {
+  console.log("Initiating Session Reset...");
+
+  // 1. Preserve Data
+  const savedChats = localStorage.getItem(CHAT_KEY);
+  const savedSettings = localStorage.getItem(SETTINGS_KEY);
+
+  // 2. Wipe Data
+  // Clear LocalStorage
+  localStorage.clear();
+  
+  // Clear SessionStorage
+  sessionStorage.clear();
+  
+  // Clear Cookies
+  const cookies = document.cookie.split(";");
+  for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i];
+      const eqPos = cookie.indexOf("=");
+      const name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie;
+      document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+  }
+
+  // Clear IndexedDB (Puter uses this for Guest IDs)
+  try {
+      if (window.indexedDB && window.indexedDB.databases) {
+          const databases = await window.indexedDB.databases();
+          for (const db of databases) {
+              if (db.name) {
+                  window.indexedDB.deleteDatabase(db.name);
+                  console.log(`Deleted DB: ${db.name}`);
+              }
+          }
+      }
+  } catch (e) {
+      console.error("Error clearing IndexedDB:", e);
+  }
+
+  // 3. Restore Chat & Settings
+  if (savedChats) {
+      localStorage.setItem(CHAT_KEY, savedChats);
+  }
+  if (savedSettings) {
+      localStorage.setItem(SETTINGS_KEY, savedSettings);
+  }
+
+  // 4. Reload to generate new Guest ID
+  window.location.reload();
+};
