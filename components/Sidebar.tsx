@@ -13,7 +13,8 @@ import {
   Settings,
   PanelLeftClose,
   UserCircle2,
-  Trash2
+  Trash2,
+  LogOut
 } from 'lucide-react';
 
 interface Props {
@@ -66,24 +67,24 @@ const Sidebar: React.FC<Props> = ({
         isOpen ? 'translate-x-0' : '-translate-x-full'
       } lg:translate-x-0 lg:static flex flex-col font-sans`}>
         
-        {/* Header Section */}
-        <div className="px-4 py-5 flex items-center justify-between">
+        {/* Header Section: Logo + Professional Text */}
+        <div className="px-5 py-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src={LOGO_URI} alt="Logo" className="w-8 h-8" />
-            <span className="text-xl font-bold tracking-tight text-[var(--text-primary)]">gpai</span>
+            <img src={LOGO_URI} alt="Logo" className="w-8 h-8 hover:scale-105 transition-transform" />
+            <span className="text-xl font-serif font-bold tracking-tight text-[var(--text-primary)]">gpai</span>
           </div>
-          <button onClick={onClose} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+          <button onClick={onClose} className="lg:hidden text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
             <PanelLeftClose size={20} />
           </button>
         </div>
 
-        {/* New Problem Button - Ghost Style as requested */}
+        {/* New Problem Button - Minimal/Ghost Style */}
         <div className="px-3 mb-2">
           <button 
             onClick={onNewChat}
-            className="w-full flex items-center gap-3 px-3 py-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] rounded-lg transition-all group"
+            className="w-full flex items-center gap-3 px-3 py-2.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] rounded-lg transition-all group border border-transparent hover:border-[var(--border-color)]"
           >
-            <Plus size={20} className="text-zinc-500 group-hover:text-[var(--text-primary)]" />
+            <Plus size={18} className="text-zinc-500 group-hover:text-[var(--text-primary)]" />
             <span className="text-sm font-medium">New problem</span>
           </button>
         </div>
@@ -101,13 +102,13 @@ const Sidebar: React.FC<Props> = ({
                 onClick={() => onModeSelect(item.id)}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-all group ${
                   isActive 
-                  ? 'bg-[var(--bg-card)] text-[var(--text-primary)]' 
+                  ? 'bg-[var(--bg-card)] text-[var(--text-primary)] font-medium shadow-sm' 
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-main)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <item.icon size={18} className={`${isActive ? 'text-[var(--text-primary)]' : 'text-zinc-500 group-hover:text-zinc-400'}`} />
-                  <span className={`text-sm ${isActive ? 'font-medium' : ''}`}>{item.label}</span>
+                  <span className="text-sm">{item.label}</span>
                 </div>
                 {item.isNew && !isActive && (
                   <span className="text-[9px] font-bold text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-1.5 py-0.5 rounded-full">NEW</span>
@@ -122,7 +123,7 @@ const Sidebar: React.FC<Props> = ({
 
           <div className="space-y-0.5 pb-4">
             {recentChats.length === 0 ? (
-              <div className="px-3 py-4 text-[var(--text-secondary)] text-xs italic">No items yet</div>
+              <div className="px-3 py-4 text-[var(--text-secondary)] text-xs italic opacity-60">No history yet</div>
             ) : (
               recentChats.slice(0, 10).map(chat => (
                 <div 
@@ -151,15 +152,27 @@ const Sidebar: React.FC<Props> = ({
           </div>
         </nav>
 
-        {/* Footer with User Profile */}
-        <div className="p-4 border-t border-[var(--border-color)]">
-          <button 
-            onClick={onOpenSettings}
-            className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-[var(--bg-card)] transition-colors group text-left"
-          >
-             <Settings size={18} className="text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]" />
-             <span className="text-sm font-medium text-[var(--text-primary)]">Settings</span>
-          </button>
+        {/* Footer with User Profile and Watermark - RESTORED */}
+        <div className="p-4 border-t border-[var(--border-color)] bg-[var(--bg-sidebar)]">
+           <div className="mb-4">
+              <button 
+                onClick={onOpenSettings}
+                className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-[var(--bg-card)] transition-colors group text-left"
+              >
+                 <div className="w-8 h-8 rounded-full bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] group-hover:border-[var(--accent-color)] transition-all">
+                    <UserCircle2 size={18} />
+                 </div>
+                 <div className="flex-1 overflow-hidden">
+                    <div className="text-sm font-medium text-[var(--text-primary)] truncate">{userName || 'Student'}</div>
+                    <div className="text-xs text-[var(--text-secondary)] truncate">{userRole || 'Learner'}</div>
+                 </div>
+                 <Settings size={16} className="text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]" />
+              </button>
+           </div>
+           
+           <div className="text-[10px] text-zinc-600 font-bold tracking-widest uppercase text-center opacity-60 hover:opacity-100 transition-opacity">
+              Made by Harshit Yadav
+           </div>
         </div>
       </aside>
     </>
