@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { SidebarMode, ChatSession } from '../types';
 import { 
@@ -13,7 +12,8 @@ import {
   Settings,
   Layout,
   ChevronRight,
-  UserCircle2
+  UserCircle2,
+  Trash2
 } from 'lucide-react';
 
 interface Props {
@@ -47,6 +47,7 @@ const Sidebar: React.FC<Props> = ({
   onModeSelect, 
   recentChats,
   onChatSelect,
+  onDeleteChat,
   onNewChat,
   onOpenSettings,
   userName,
@@ -55,10 +56,10 @@ const Sidebar: React.FC<Props> = ({
   return (
     <>
       {isOpen && (
-        <div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden" onClick={onClose} />
+        <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm lg:hidden" onClick={onClose} />
       )}
 
-      <aside className={`fixed inset-y-0 left-0 z-50 w-[280px] bg-[var(--bg-sidebar)] border-r border-[var(--border-color)] transform transition-transform duration-300 ease-in-out ${
+      <aside className={`fixed inset-y-0 left-0 z-[70] w-[280px] bg-[var(--bg-sidebar)] border-r border-[var(--border-color)] transform transition-transform duration-300 ease-in-out ${
         isOpen ? 'translate-x-0' : '-translate-x-full'
       } lg:translate-x-0 lg:static flex flex-col`}>
         
@@ -118,14 +119,28 @@ const Sidebar: React.FC<Props> = ({
             {recentChats.length === 0 ? (
               <div className="py-12 text-center text-zinc-700 text-sm font-medium">No items yet</div>
             ) : (
-              recentChats.slice(0, 5).map(chat => (
-                <button 
+              recentChats.slice(0, 10).map(chat => (
+                <div 
                   key={chat.id} 
-                  onClick={() => onChatSelect(chat)}
-                  className="w-full text-left px-3 py-2 text-sm text-zinc-600 hover:text-zinc-300 truncate"
+                  className="group relative flex items-center justify-between w-full px-3 py-2 rounded-lg hover:bg-zinc-800/50 transition-colors"
                 >
-                  {chat.title}
-                </button>
+                  <button 
+                    onClick={() => onChatSelect(chat)}
+                    className="flex-1 text-left text-sm text-zinc-600 group-hover:text-zinc-300 truncate pr-6"
+                  >
+                    {chat.title}
+                  </button>
+                  <button 
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteChat(chat.id);
+                    }}
+                    className="absolute right-2 opacity-0 group-hover:opacity-100 p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-900/20 rounded-md transition-all"
+                    title="Delete Chat"
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </div>
               ))
             )}
           </div>

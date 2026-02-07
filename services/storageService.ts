@@ -16,8 +16,6 @@ export const loadChats = (): ChatSession[] => {
     const sessions: ChatSession[] = JSON.parse(data);
     
     // SANITIZATION ROUTINE:
-    // Iterate through all messages. If any message was saved while 'isThinking' was true
-    // (e.g., user closed tab during generation), set it to false to prevent "stuck" loading state.
     const sanitizedSessions = sessions.map(session => ({
       ...session,
       messages: session.messages.map(msg => {
@@ -25,7 +23,6 @@ export const loadChats = (): ChatSession[] => {
           return {
             ...msg,
             isThinking: false,
-            // If content was empty when interrupted, add a placeholder
             content: msg.content || "Generation interrupted. Please try again."
           };
         }
@@ -48,21 +45,35 @@ export const loadSettings = (): AppSettings => {
   const data = localStorage.getItem(SETTINGS_KEY);
   // Default settings
   const defaults: AppSettings = {
-    userName: 'Harshit Yadav',
-    userRole: 'Developer',
+    userName: 'Student',
+    userRole: 'Learner',
     fontSize: 'medium',
     spacingLevel: 'comfortable',
     detailLevel: 'balanced',
     autoVisuals: true,
     reasoningEffort: 'medium',
     apiProvider: 'system',
+    geminiApiKey: '',
+    openaiApiKey: '',
+    anthropicApiKey: '',
     openRouterKey: '',
+    activeModelProvider: 'puter', // Default to Puter
+    puterModelId: 'gemini-3-flash-preview', // Requested Default
     visualTheme: 'modern',
     visualDensity: 'comprehensive',
     visualBackground: 'white',
     visualFormat: 'auto',
     uiTheme: 'default',
-    ambientGlow: 'none'
+    ambientGlow: 'none',
+    ambientContrast: 0.1,
+    
+    // Image Gen Defaults
+    enableImageGeneration: true,
+    imageProvider: 'pollinations',
+    pollinationsModel: 'flux',
+    pollinationsApiSource: 'system',
+    pollinationsApiKey: '',
+    huggingFaceToken: ''
   };
   return data ? { ...defaults, ...JSON.parse(data) } : defaults;
 };

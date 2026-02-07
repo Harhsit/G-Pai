@@ -57,17 +57,35 @@ export interface AppSettings {
   
   // API Gateway
   apiProvider: 'system' | 'personal' | 'openrouter';
+  
+  // Provider Keys
+  geminiApiKey?: string;
+  openaiApiKey?: string;
+  anthropicApiKey?: string;
   openRouterKey?: string;
   
+  // Active Model Selection (Global Toggle)
+  activeModelProvider: 'gemini' | 'deepseek' | 'llama' | 'puter';
+  puterModelId?: string; // Specific model for Puter provider
+
   // Visual Engine
   visualTheme: 'modern' | 'classic' | 'blueprint';
   visualDensity: 'compact' | 'comprehensive';
   visualBackground: 'adaptive' | 'white' | 'grid';
-  visualFormat: 'auto' | 'svg' | 'mermaid';
+  visualFormat: 'auto' | 'svg' | 'mermaid' | 'tikz';
+  
+  // Image Generation
+  enableImageGeneration: boolean;
+  imageProvider: 'pollinations' | 'huggingface';
+  huggingFaceToken?: string;
+  pollinationsModel: 'flux' | 'turbo';
+  pollinationsApiSource: 'system' | 'custom';
+  pollinationsApiKey?: string;
   
   // UI Customization
-  uiTheme: 'default' | 'forest' | 'ocean'; // New: Templates
-  ambientGlow: 'none' | 'blue' | 'red' | 'green'; // New: Background Light
+  uiTheme: 'default' | 'forest' | 'ocean';
+  ambientGlow: 'none' | 'blue' | 'red' | 'green' | 'orange';
+  ambientContrast: number; // 0.05 to 0.3
 }
 
 export interface GenerationResult {

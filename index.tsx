@@ -1,4 +1,3 @@
-
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
@@ -16,6 +15,9 @@ style.textContent = `
     --border-color: #27272a;
     --text-primary: #e4e4e7;
     --text-secondary: #a1a1aa;
+    
+    /* Dynamic Ambient Opacity - controlled via inline style in App */
+    --ambient-opacity: 0.1; 
   }
 
   [data-theme='forest'] {
@@ -44,15 +46,88 @@ style.textContent = `
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 
+  /* --- REALISTIC HANDWRITTEN NOTE STYLE --- */
+  .paper-note {
+    background-color: #fdfbf7; /* Cream paper */
+    color: #2c3e50; /* Dark Ink */
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1.25rem;
+    line-height: 2rem; /* Matches the gradient spacing */
+    padding: 2rem 3rem 2rem 5rem;
+    border-radius: 2px;
+    box-shadow: 
+        0 1px 4px rgba(0,0,0,0.1),
+        0 0 40px rgba(0,0,0,0.1) inset;
+    position: relative;
+    /* Blue Lines */
+    background-image: repeating-linear-gradient(transparent, transparent 31px, #94a3b8 31px, #94a3b8 32px);
+    background-attachment: local;
+    border: 1px solid #e2e8f0;
+  }
+  
+  /* The Red Margin Line */
+  .paper-note::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 4rem;
+    width: 2px;
+    background-color: #fca5a5; /* Red margin */
+    z-index: 10;
+  }
+  
+  /* Holes in the paper (Visual Flair) */
+  .paper-note::after {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 2rem;
+    width: 12px;
+    height: 12px;
+    background: #09090b; /* Match body bg to look transparent */
+    border-radius: 50%;
+    box-shadow: 0 40px 0 #09090b, 0 80px 0 #09090b, 0 120px 0 #09090b, 0 160px 0 #09090b;
+    opacity: 0.2;
+  }
+
+  /* Adjust typography inside notes to align with lines */
+  .paper-note h1, .paper-note h2, .paper-note h3 {
+    font-family: 'Patrick Hand', cursive;
+    color: #111827;
+    margin-top: 0;
+    padding-top: 5px;
+    margin-bottom: 0;
+    font-weight: bold;
+    line-height: 2rem;
+  }
+  
+  .paper-note p {
+    margin-bottom: 0;
+    line-height: 2rem;
+  }
+  
+  .paper-note code {
+    background: rgba(255, 230, 0, 0.2); /* Highlighter look */
+    color: #c026d3;
+    font-family: monospace;
+    font-size: 0.9em;
+    padding: 0 4px;
+    border-radius: 2px;
+  }
+
   /* Ambient Glow Backgrounds */
   .ambient-glow-blue {
-    background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.1) 0%, transparent 50%);
+    background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, var(--ambient-opacity)) 0%, transparent 50%);
   }
   .ambient-glow-red {
-    background: radial-gradient(circle at 50% 50%, rgba(248, 113, 113, 0.1) 0%, transparent 50%);
+    background: radial-gradient(circle at 50% 50%, rgba(248, 113, 113, var(--ambient-opacity)) 0%, transparent 50%);
   }
   .ambient-glow-green {
-    background: radial-gradient(circle at 50% 50%, rgba(74, 222, 128, 0.1) 0%, transparent 50%);
+    background: radial-gradient(circle at 50% 50%, rgba(74, 222, 128, var(--ambient-opacity)) 0%, transparent 50%);
+  }
+  .ambient-glow-orange {
+    background: radial-gradient(circle at 50% 50%, rgba(234, 88, 12, var(--ambient-opacity)) 0%, transparent 50%);
   }
 
   @keyframes reveal {
@@ -62,6 +137,12 @@ style.textContent = `
 
   .animate-reveal {
     animation: reveal 0.4s var(--ease-out-expo) forwards;
+  }
+  
+  /* LIVE TYPING CURSOR */
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
   }
 
   /* Custom Scrollbar */
@@ -91,64 +172,87 @@ style.textContent = `
     accent-color: var(--accent-orange);
   }
 
-  /* Print Styles for PDF Export */
+  /* FIXED PRINT STYLES FOR PDF EXPORT */
   @media print {
-    /* Reset all layout constraints that prevent scrolling */
-    body, html, #root, .flex, .h-screen {
-        height: auto !important;
-        width: 100% !important;
-        overflow: visible !important;
-        position: static !important;
-        display: block !important;
-        background-color: white !important;
-        color: black !important;
-    }
-    
-    .print\\:hidden {
-        display: none !important;
+    @page {
+        margin: 0.5cm;
+        size: auto;
     }
 
-    /* Hide Sidebar, Header, Input Area, and Floating Buttons */
-    aside, header, .floating-controls, textarea, input, button:not(.print\\:show) {
-        display: none !important;
-    }
-    
-    /* Ensure colors print correctly */
-    * {
+    /* Force Background Colors (CRITICAL FOR LINED PAPER) */
+    body {
+        background-color: white !important;
+        color: black !important;
+        height: auto !important;
+        overflow: visible !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
     
-    .print\\:text-black {
-        color: black !important;
-    }
-    
-    .print\\:border-black {
-        border-color: #000 !important;
+    #root {
+        display: block !important;
+        overflow: visible !important;
+        height: auto !important;
     }
 
-    /* Ensure Markdown content flows */
+    /* Hide UI Elements */
+    aside, header, .floating-controls, textarea, input, button, [role="dialog"], .input-area {
+        display: none !important;
+    }
+
+    /* Force visibility of Main Content */
     main {
         position: static !important;
         overflow: visible !important;
         height: auto !important;
-        max-height: none !important;
-        padding: 20px !important;
+        width: 100% !important;
+        display: block !important;
+        padding: 0 !important;
         margin: 0 !important;
     }
     
-    /* Page Breaks */
-    h1, h2 {
-        page-break-after: avoid;
-    }
-    
-    pre, blockquote {
-        page-break-inside: avoid;
+    /* Ensure content flows */
+    .max-w-3xl {
+        max-width: 100% !important;
+        margin: 0 !important;
     }
 
-    /* Invert colors for diagrams if they are dark themed to make them visible on white paper */
-    svg {
-        filter: invert(1) hue-rotate(180deg);
+    /* Fix Scrollable areas */
+    .overflow-y-auto {
+        overflow: visible !important;
+        height: auto !important;
+    }
+
+    /* Paper Note Optimization for Print */
+    .paper-note {
+       /* KEEP THE LINES IN PRINT */
+       background-color: #fdfbf7 !important;
+       background-image: repeating-linear-gradient(transparent, transparent 31px, #94a3b8 31px, #94a3b8 32px) !important;
+       color: #2c3e50 !important;
+       
+       border: 1px solid #ccc;
+       box-shadow: none !important;
+       padding: 2rem 3rem 2rem 5rem !important;
+       margin-bottom: 2cm;
+       page-break-inside: avoid;
+    }
+    
+    /* Keep Red Line in Print */
+    .paper-note::before { 
+        display: block !important;
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 4rem;
+        width: 2px;
+        background-color: #fca5a5 !important;
+        z-index: 10;
+    }
+    
+    /* Ensure markdown text is black */
+    p, h1, h2, h3, li, code {
+        color: #2c3e50 !important;
     }
   }
 `;

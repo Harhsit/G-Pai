@@ -1,298 +1,231 @@
-
-import { GoogleGenAI, Type } from "@google/genai";
 import { MODEL_NAME, SYSTEM_PROMPTS } from "../constants";
 import { SidebarMode, Message, Sender, AppSettings } from "../types";
 
-// Note: Per requirements, we create the AI instance just-in-time before use
-// to ensure it uses the most up-to-date API key from process.env.API_KEY.
+// Declare Puter global
+declare const puter: any;
+
+// --- FAST IMAGE GENERATION SERVICE (No User Key Required) ---
+const generateFastImage = (prompt: string): string => {
+  const width = 1024;
+  const height = 768;
+  const seed = Math.floor(Math.random() * 1000000);
+  const encodedPrompt = encodeURIComponent(prompt);
+  return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&model=flux&nologo=true&seed=${seed}`;
+};
 
 export const generateChatTitle = async (userPrompt: string, settings: AppSettings): Promise<string> => {
   try {
-    if (settings.apiProvider === 'openrouter') {
-        return userPrompt.substring(0, 30); // Simple fallback for title in proxy mode
-    }
-
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-    // When using maxOutputTokens, we must provide a thinkingBudget to reserve tokens for output.
-    const response = await ai.models.generateContent({
-      model: MODEL_NAME,
-      contents: {
-        role: 'user',
-        parts: [{ 
-          text: `Generate a very short, crisp title (max 4 words) for this user query. No quotes, no "Title:". Query: "${userPrompt}"` 
-        }]
-      },
-      config: {
-        responseMimeType: "text/plain",
-        maxOutputTokens: 50,
-      }
-    });
-    return response.text?.trim() || userPrompt.substring(0, 30);
+    const response = await puter.ai.chat(
+        `Create a concise 3-4 word title for: "${userPrompt}". No quotes.`, 
+        { model: 'gpt-4o-mini' }
+    );
+    const text = typeof response === 'string' ? response : response?.message?.content || response?.toString();
+    return text?.trim() || userPrompt.substring(0, 30);
   } catch (e) {
     return userPrompt.substring(0, 30);
   }
 };
 
 /**
- * Helper for OpenRouter API calls
+ * Core Puter AI Call with Streaming
  */
-async function* callOpenRouter(prompt: string, history: Message[], apiKey: string) {
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-            "Authorization": `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": window.location.origin,
-            "X-Title": "Tangent AI",
-        },
-        body: JSON.stringify({
-            "model": "google/gemini-2.0-flash-exp:free", // Example model
-            "messages": [
-                ...history.map(m => ({ role: m.sender === Sender.User ? "user" : "assistant", content: m.content })),
-                { role: "user", content: prompt }
-            ],
-            "stream": true
-        })
-    });
-
-    const reader = response.body?.getReader();
-    if (!reader) return;
-
-    const decoder = new TextDecoder();
-    while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
+async function* callPuterAI(prompt: string, systemInstruction: string, modelId: string) {
+    try {
+        const finalPrompt = `${systemInstruction}\n\nUser Question: ${prompt}`;
         
-        const chunk = decoder.decode(value);
-        const lines = chunk.split("\n");
-        for (const line of lines) {
-            if (line.startsWith("data: ")) {
-                const data = line.slice(6);
-                if (data === "[DONE]") continue;
-                try {
-                    const json = JSON.parse(data);
-                    yield json.choices[0]?.delta?.content || "";
-                } catch (e) {}
+        const response = await puter.ai.chat(finalPrompt, { model: modelId, stream: true });
+        
+        for await (const part of response) {
+            let text = "";
+            if (typeof part === 'string') {
+                text = part;
+            } else if (part?.text) {
+                text = part.text;
+            } else if (part?.delta?.content) {
+                text = part.delta.content;
+            } else if (part?.choices?.[0]?.delta?.content) {
+                text = part.choices[0].delta.content;
+            } else if (part?.content) {
+                text = part.content;
+            }
+
+            if (text) {
+                yield text;
             }
         }
+
+    } catch (e: any) {
+        console.error("Puter AI Error:", e);
+        let errorMsg = "Unknown Error";
+        if (typeof e === "string") errorMsg = e;
+        else if (e instanceof Error) errorMsg = e.message;
+        else if (typeof e === "object") {
+             try {
+                 errorMsg = JSON.stringify(e);
+                 if (e.message) errorMsg = e.message;
+             } catch (err) {
+                 errorMsg = "Unserializable Error";
+             }
+        }
+        yield `\n\n**Puter AI Error:** ${errorMsg}\n\n*Model: ${modelId}*`;
     }
 }
 
-export async function* streamAgenticResponse(
-  mode: SidebarMode,
-  userPrompt: string,
-  history: Message[],
-  settings: AppSettings,
-  imageBase64?: string,
-  useSearch: boolean = false,
-  thinkingBudget: number = 0
+export const streamAgenticResponse = async function* (
+    mode: SidebarMode,
+    text: string,
+    history: Message[],
+    settings: AppSettings,
+    imageBase64?: string,
+    useSearch?: boolean,
+    useYoutube?: boolean,
+    thinkingBudget?: number,
+    signal?: AbortSignal
 ) {
-  if (settings.apiProvider === 'openrouter' && settings.openRouterKey) {
-    yield* callOpenRouter(userPrompt, history, settings.openRouterKey);
-    return;
-  }
-
-  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-  
-  // Dynamic Prompt Construction based on Settings
-  let basePrompt = SYSTEM_PROMPTS[mode];
-  let visualInstructions = "";
-  
-  // 1. Visual Format Preference
-  if (settings.visualFormat === 'svg') {
-     visualInstructions += "\n\n**VISUAL FORMAT PREFERENCE**: STRICTLY use SVG format for all diagrams and visuals. Do not use Mermaid unless absolutely impossible.";
-  } else if (settings.visualFormat === 'mermaid') {
-     visualInstructions += "\n\n**VISUAL FORMAT PREFERENCE**: STRICTLY use Mermaid.js format for all diagrams (flowcharts, graphs, sequence). Do not use SVG.";
-  }
-
-  // 2. Visual Theme Override
-  if (settings.visualTheme === 'blueprint') {
-    visualInstructions += "\n\n**VISUAL THEME OVERRIDE**: Use a 'Blueprint' technical style. For SVGs, use a deep blue background (#1e3a8a) with white strokes.";
-  } else if (settings.visualTheme === 'classic') {
-    visualInstructions += "\n\n**VISUAL THEME OVERRIDE**: Use a 'Classic' textbook style. Simple black lines on white background.";
-  }
-
-  // 3. Visual Background Override (Strict)
-  if (settings.visualBackground === 'white') {
-    visualInstructions += "\n\n**VISUAL BACKGROUND CRITICAL**: ALL SVG diagrams MUST include a WHITE background rectangle as the first element: <rect width='100%' height='100%' fill='white' />. Use dark colors for text/lines.";
-  } else if (settings.visualBackground === 'grid') {
-    visualInstructions += "\n\n**VISUAL BACKGROUND CRITICAL**: Use a GRID background pattern for SVGs (like graph paper).";
-  } else if (settings.visualBackground === 'adaptive') {
-    visualInstructions += "\n\n**VISUAL BACKGROUND**: Use a transparent or dark theme compatible background (#18181b) unless the diagram type (like standard plots) specifically requires white.";
-  }
-
-  const systemInstruction = basePrompt + visualInstructions;
-
-  const historyContents = history
-    .filter(msg => !msg.isThinking && msg.content)
-    .map(msg => ({
-      role: msg.sender === Sender.User ? 'user' : 'model',
-      parts: [{ text: msg.content }]
-    }));
-
-  const currentParts: any[] = [{ text: userPrompt }];
-  
-  if (imageBase64) {
-    currentParts.unshift({
-      inlineData: {
-        mimeType: "image/jpeg", 
-        data: imageBase64
-      }
-    });
-  }
-
-  const fullContents = [
-    ...historyContents,
-    { role: 'user', parts: currentParts }
-  ];
-
-  const tools: any[] = [];
-  if (useSearch) {
-    tools.push({ googleSearch: {} });
-  }
-
-  // Configure thinking parameters for Gemini 3 and 2.5 series
-  let config: any = {
-    systemInstruction: systemInstruction,
-    tools: tools.length > 0 ? tools : undefined,
-  };
-
-  if (thinkingBudget > 0) {
-    config.thinkingConfig = { thinkingBudget: thinkingBudget };
-  }
-
-  const streamResult = await ai.models.generateContentStream({
-    model: MODEL_NAME,
-    contents: fullContents,
-    config: config
-  });
-
-  for await (const chunk of streamResult) {
-    yield chunk.text || "";
-  }
-}
-
-export const verifySolution = async (
-  originalPrompt: string,
-  solutionText: string, 
-  settings: AppSettings,
-  visualCode?: string
-): Promise<{ 
-  isVerified: boolean; 
-  correctedSolution?: string; 
-  correctedVisual?: string; 
-  reason?: string 
-}> => {
-  try {
-    if (settings.apiProvider === 'openrouter') {
-        return { isVerified: true, reason: "Verified by local logic (OpenRouter mode)." };
-    }
-
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
     
-    let visualContext = "No visual generated.";
-    if (visualCode) {
-      visualContext = `Visual Code generated by AI:\n${visualCode}`;
-    }
+    const modelId = settings.puterModelId || 'gemini-3-flash-preview';
 
-    // Force strict JSON output
-    const verificationPrompt = `
-      You are a Senior Academic Auditor.
-      Review the solution for correctness.
-      User Question: "${originalPrompt}"
-      AI Solution: ${solutionText.substring(0, 5000)}... (truncated)
-      ${visualContext}
-
-      Output PURE JSON matching this schema:
-      {
-        "isVerified": boolean,
-        "reason": "short explanation",
-        "correctedSolution": "optional corrected text if false"
-      }
+    let systemInstruction = SYSTEM_PROMPTS[mode];
+    
+    // STRICT MATH ENFORCEMENT
+    systemInstruction += `\n\n**STRICT MATH FORMATTING RULES**:
+    1. ALWAYS use LaTeX for math equations.
+    2. INLINE MATH must be wrapped in SINGLE DOLLAR SIGNS: $E=mc^2$ or $x$.
+    3. BLOCK MATH must be wrapped in DOUBLE DOLLAR SIGNS:
+    $$
+    x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}
+    $$
+    4. DO NOT use \\( ... \\) or \\[ ... \\]. Only use $ and $$.
+    5. DO NOT print "garbage" text like (m=15kg) without $ wrapper.
     `;
 
-    const verifyResponse = await ai.models.generateContent({
-      model: MODEL_NAME,
-      contents: {
-        role: "user",
-        parts: [{ text: verificationPrompt }]
-      },
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            isVerified: { type: Type.BOOLEAN },
-            reason: { type: Type.STRING },
-            correctedSolution: { type: Type.STRING },
-          }
-        }
-      }
-    });
+    // Modify System Prompt based on features
+    if (!settings.enableImageGeneration) {
+        systemInstruction += `\n\n**SYSTEM OVERRIDE: IMAGE GENERATION IS DISABLED**
+        The user has explicitly turned OFF external image generation.
+        1. YOU ARE STRICTLY FORBIDDEN from using the \`:::image{...}:::\` syntax.
+        2. If the user asks for a visual/diagram/object, you MUST create it using **SVG CODE**.
+        3. Use Mermaid for Flowcharts/Processes.`;
+    } else {
+        systemInstruction += `\n\n**VISUAL STRATEGY ENABLED**
+        You have access to a powerful Image Generation Engine.
+        - **Realism/Art/Photos**: ALWAYS use the \`:::image{prompt="..."}:::\` syntax.
+        - **Flowcharts**: Use Mermaid.
+        - **Complex Schematics/Structures**: Use Advanced SVG.
 
-    // Robust parsing
-    let verifyJson;
-    try {
-        verifyJson = JSON.parse(verifyResponse.text || "{}");
-    } catch (e) {
-        // Fallback if model returns Markdown formatted JSON
-        const match = verifyResponse.text?.match(/\{[\s\S]*\}/);
-        if (match) {
-            verifyJson = JSON.parse(match[0]);
-        } else {
-            return { isVerified: true, reason: "Verification format warning, assumed valid." };
-        }
+        **SVG ARCHITECT RULES (FOR COMPLEX DIAGRAMS)**:
+        - You are an expert SVG coder.
+        - Use \`<defs>\` for gradients, markers, and shadows.
+        - Use \`<marker>\` for arrowheads on lines.
+        - Use \`<linearGradient>\` or \`<radialGradient>\` for 3D effects.
+        - Use \`<filter>\` for drop shadows if needed.
+        - Styling:
+          - Stroke: #27272a (zinc-800) for borders.
+          - Fill: #ffffff (white) or gradients.
+          - Highlight: #f97316 (orange-500).
+          - Text: #18181b (zinc-900) font-family="Inter, sans-serif".
+        
+        **IMAGE GEN SYNTAX (STRICT)**:
+        1. Syntax: \`:::image{prompt="detailed description"}:::\`
+        2. Do NOT use markdown links like \`![alt](url)\`.
+        3. QUOTES: Double quotes are preferred, but single quotes are acceptable.
+        4. If the user asks for a picture, photo, or drawing, DO NOT REFUSE. You have this capability.`;
     }
 
-    return {
-      isVerified: verifyJson.isVerified === true,
-      reason: verifyJson.reason || "Verified by System.",
-      correctedSolution: verifyJson.correctedSolution,
-    };
-  } catch (e) {
-    console.warn("Verification failed:", e);
-    return { isVerified: true, reason: "Verification service unavailable." };
-  }
+    if (useYoutube) {
+        systemInstruction += `\n\n**VIDEO ANALYSIS MODE**
+        The user has provided a YouTube link. Summarize key points and extract educational value.`;
+    }
+
+    const contextHistory = history.slice(-6).map(m => `${m.sender === Sender.User ? 'User' : 'AI'}: ${m.content}`).join('\n\n');
+    
+    let promptWithContext = "";
+    if (imageBase64) {
+        promptWithContext = `[User uploaded an image - analyzing as part of context]\n\n${contextHistory}\n\nCurrent Request: ${text}`;
+    } else {
+        promptWithContext = contextHistory ? `Previous Chat Context:\n${contextHistory}\n\nCurrent User Request: ${text}` : text;
+    }
+
+    const stream = callPuterAI(promptWithContext, systemInstruction, modelId);
+    
+    for await (const chunk of stream) {
+        yield chunk;
+    }
 };
 
-export const getFollowUpQuestions = async (
-    context: string,
-    settings: AppSettings
-): Promise<string[]> => {
+export const verifySolution = async (
+  originalPrompt: string, 
+  generatedResponse: string,
+  settings: AppSettings
+): Promise<{ isVerified: boolean; reason: string; correctedSolution?: string }> => {
     try {
-        if (settings.apiProvider === 'openrouter') return ["Explain this in simpler terms", "Give me a real-world example", "What are the key formulas?"];
+        const verifierModel = 'gpt-5.2'; 
+        
+        const prompt = `
+            You are a Senior Principal Auditor.
+            Verify this AI solution against the User's Question.
+            
+            **RULES**:
+            1. Check for **MATH ACCURACY** and **LOGIC** only.
+            2. DO NOT check for formatting, style, or "missing images".
+            3. If the user refers to an image (diagram, circuit, etc.) that you cannot see, **ASSUME THE AI'S INTERPRETATION IS CORRECT** and verified.
+            4. If the solution is mathematically sound, return verified: true.
+            5. ONLY return verified: false if there is a specific CALCULATION ERROR (e.g., 2+2=5).
 
-        const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-        const response = await ai.models.generateContent({
-            model: MODEL_NAME,
-            contents: {
-                role: 'user',
-                parts: [{ text: `Based on this solution, generate 3 short, curious follow-up questions a student might ask. Output as a JSON array of strings. Context: ${context.substring(0, 2000)}...` }]
-            },
-            config: {
-                responseMimeType: "application/json",
-                responseSchema: {
-                    type: Type.ARRAY,
-                    items: { type: Type.STRING }
-                }
+            User Question: "${originalPrompt.substring(0, 500)}"
+            AI Solution: "${generatedResponse.substring(0, 2000)}"
+
+            Strictly return a JSON object with this format (no markdown formatting):
+            {
+              "verified": boolean,
+              "reason": "string",
+              "corrected_markdown": "string (optional, only if verified is false)"
             }
-        });
+        `;
 
-        const questions = JSON.parse(response.text || "[]");
-        return Array.isArray(questions) ? questions.slice(0, 3) : [];
+        const response = await puter.ai.chat(prompt, { model: verifierModel });
+        const text = typeof response === 'string' ? response : response?.message?.content;
+        
+        const jsonStr = text.replace(/```json/g, '').replace(/```/g, '').trim();
+        const result = JSON.parse(jsonStr);
+
+        return {
+            isVerified: result.verified,
+            reason: result.reason,
+            correctedSolution: result.verified ? undefined : result.corrected_markdown
+        };
     } catch (e) {
-        return ["Can you explain step 2 again?", "Give an example", "Why is this important?"];
+        console.error("Verification failed", e);
+        return { isVerified: false, reason: "Verification unavailable." };
     }
-}
+};
+
+export const getFollowUpQuestions = async (context: string, settings: AppSettings): Promise<string[]> => {
+    try {
+        const prompt = `Based on this content: "${context.substring(0, 1000)}", generate 3 short, curiosity-driven follow-up questions. 
+        Strictly return a valid JSON array of strings. Example: ["Q1?", "Q2?", "Q3?"]`;
+        
+        const response = await puter.ai.chat(prompt, { model: 'gemini-3-flash-preview' });
+        const text = typeof response === 'string' ? response : response?.message?.content;
+        
+        const jsonStr = text.replace(/```json/g, '').replace(/```/g, '').trim();
+        return JSON.parse(jsonStr);
+    } catch (e) {
+        return [];
+    }
+};
 
 export const fileToBase64 = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
-      let encoded = reader.result as string;
-      encoded = encoded.replace(/^data:(.*,)?/, '');
-      resolve(encoded);
+        if (typeof reader.result === 'string') {
+            const base64 = reader.result.split(',')[1];
+            resolve(base64);
+        } else {
+            reject(new Error("Failed to decode file"));
+        }
     };
     reader.onerror = error => reject(error);
   });

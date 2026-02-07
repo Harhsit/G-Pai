@@ -10,20 +10,16 @@ interface Props {
 export interface ExportOptions {
   includeProblemImage: boolean;
   includeProblemText: boolean;
-  includeAnswer: boolean;
   includeSolution: boolean;
   includeSolutionImages: boolean;
-  layout: 'single-page' | 'continuous';
 }
 
 const ExportModal: React.FC<Props> = ({ isOpen, onClose, onConfirmExport }) => {
   const [options, setOptions] = useState<ExportOptions>({
     includeProblemImage: true,
     includeProblemText: true,
-    includeAnswer: true,
     includeSolution: true,
     includeSolutionImages: true,
-    layout: 'continuous'
   });
 
   if (!isOpen) return null;
@@ -75,11 +71,6 @@ const ExportModal: React.FC<Props> = ({ isOpen, onClose, onConfirmExport }) => {
                 onClick={() => toggleOption('includeProblemText')} 
               />
               <CheckboxRow 
-                label="Final Answer" 
-                checked={options.includeAnswer} 
-                onClick={() => toggleOption('includeAnswer')} 
-              />
-              <CheckboxRow 
                 label="Step-by-step Solution" 
                 checked={options.includeSolution} 
                 onClick={() => toggleOption('includeSolution')} 
@@ -89,33 +80,6 @@ const ExportModal: React.FC<Props> = ({ isOpen, onClose, onConfirmExport }) => {
                 checked={options.includeSolutionImages} 
                 onClick={() => toggleOption('includeSolutionImages')} 
               />
-            </div>
-          </div>
-
-          {/* Layout Selection */}
-          <div>
-            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Layout</h3>
-            <div className="flex gap-4">
-                <button 
-                    onClick={() => setOptions(prev => ({ ...prev, layout: 'continuous' }))}
-                    className={`flex-1 p-3 rounded-lg border text-sm text-center transition-all ${
-                        options.layout === 'continuous' 
-                        ? 'border-orange-500 bg-orange-900/20 text-orange-200' 
-                        : 'border-zinc-700 bg-zinc-900 text-zinc-500'
-                    }`}
-                >
-                    Continuous Scroll
-                </button>
-                <button 
-                    onClick={() => setOptions(prev => ({ ...prev, layout: 'single-page' }))}
-                    className={`flex-1 p-3 rounded-lg border text-sm text-center transition-all ${
-                        options.layout === 'single-page' 
-                        ? 'border-orange-500 bg-orange-900/20 text-orange-200' 
-                        : 'border-zinc-700 bg-zinc-900 text-zinc-500'
-                    }`}
-                >
-                    New Page / Problem
-                </button>
             </div>
           </div>
         </div>
