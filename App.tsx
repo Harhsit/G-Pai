@@ -290,7 +290,7 @@ const App: React.FC = () => {
 
   return (
     <div 
-        className={`flex h-screen bg-[var(--bg-main)] text-[var(--text-primary)] overflow-hidden transition-colors duration-500 font-sans ${getFontSizeClass()}`}
+        className={`flex h-[100dvh] bg-[var(--bg-main)] text-[var(--text-primary)] overflow-hidden transition-colors duration-500 font-sans ${getFontSizeClass()}`}
         data-theme={appSettings.uiTheme}
         data-accent={appSettings.accentColor}
         style={{ '--ambient-opacity': appSettings.ambientContrast } as React.CSSProperties}
@@ -339,12 +339,12 @@ const App: React.FC = () => {
             onScroll={handleScroll}
         >
           {!currentChat ? (
-             <div className="flex-1 flex flex-col items-center justify-center p-4 text-center animate-reveal pb-20">
-                 {/* RESTORED ANIMATION - Large and Centered */}
-                 <h1 className="text-5xl md:text-7xl font-bold font-serif mb-6 tracking-tight">
+             <div className="flex-1 flex flex-col items-center justify-start pt-32 md:pt-40 p-4 text-center animate-reveal">
+                 {/* RESTORED ANIMATION - Moved to Top & Extra Large */}
+                 <h1 className="text-6xl md:text-8xl lg:text-9xl font-bold font-serif mb-8 tracking-tight">
                     <Typewriter words={['Chemistry', 'Physics', 'Calculus', 'Coding', 'Biology']} />
                  </h1>
-                 <p className="text-[var(--text-secondary)] max-w-lg text-lg md:text-xl font-light leading-relaxed">
+                 <p className="text-[var(--text-secondary)] max-w-lg text-lg md:text-2xl font-light leading-relaxed">
                     Student Intelligence
                  </p>
              </div>
