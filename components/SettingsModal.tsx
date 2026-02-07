@@ -1,6 +1,6 @@
 
-import React from 'react';
-import { X, User, Save, Palette, ToggleLeft, ToggleRight, Cloud, Image as ImageIcon } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, User, Save, Palette, ToggleLeft, ToggleRight, Cloud, Image as ImageIcon, ShieldAlert, RefreshCw } from 'lucide-react';
 import { AppSettings } from '../types';
 
 interface Props {
@@ -14,11 +14,37 @@ interface Props {
 const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, settings, onSaveSettings }) => {
   if (!isOpen) return null;
 
+  const [isResetting, setIsResetting] = useState(false);
+
   const handleSettingChange = (key: keyof AppSettings, value: any) => {
     onSaveSettings({
       ...settings,
       [key]: value
     });
+  };
+
+  const handleResetIdentity = () => {
+      // Logic to preserve chat history but reset Puter Identity to bypass limits
+      if (confirm("Reset System Identity?\n\nThis will refresh your connection ID to fix usage limit issues. Your chats and settings will be saved.")) {
+          setIsResetting(true);
+          
+          // 1. Backup GPAI Data
+          const chats = localStorage.getItem('gpai_chats');
+          const prefs = localStorage.getItem('gpai_settings');
+          
+          // 2. Clear ALL storage (which nukes Puter ID/Token)
+          localStorage.clear();
+          sessionStorage.clear();
+          
+          // 3. Restore GPAI Data
+          if (chats) localStorage.setItem('gpai_chats', chats);
+          if (prefs) localStorage.setItem('gpai_settings', prefs);
+          
+          // 4. Reload page to force new ID generation
+          setTimeout(() => {
+              window.location.reload();
+          }, 1000);
+      }
   };
 
   return (
@@ -64,7 +90,7 @@ const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, setti
 
           <div className="h-px bg-zinc-800" />
           
-          {/* Section: Appearance (RESTORED) */}
+          {/* Section: Appearance */}
           <div>
             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-4 flex items-center gap-2">
               <Palette className="w-4 h-4" /> Appearance & Theme
@@ -137,7 +163,7 @@ const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, setti
               <Cloud className="w-4 h-4" /> AI Capabilities
             </h3>
             <div className="space-y-4">
-              {/* Image Generation - Simplified */}
+              {/* Image Generation */}
               <div className="p-4 bg-zinc-900/50 rounded-xl border border-zinc-800 hover:border-zinc-700 transition-colors">
                   <div className="flex items-center justify-between">
                       <div>
@@ -154,6 +180,37 @@ const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, setti
                       </button>
                   </div>
               </div>
+            </div>
+          </div>
+
+          <div className="h-px bg-zinc-800" />
+
+          {/* Section: System & Reset */}
+          <div>
+            <h3 className="text-xs font-bold text-red-500 uppercase tracking-wider mb-4 flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4" /> System Zone
+            </h3>
+            
+            <div className="p-4 bg-red-900/10 rounded-xl border border-red-900/30">
+                <div className="flex items-start gap-3">
+                    <div className="p-2 bg-red-900/20 rounded-lg text-red-500">
+                        <RefreshCw size={18} />
+                    </div>
+                    <div>
+                        <h4 className="text-sm font-bold text-white">Reset Identity / Change ID</h4>
+                        <p className="text-xs text-zinc-400 mt-1 mb-3 leading-relaxed">
+                            Use this if you hit "Rate Limit" or "Quota Exceeded" errors. It resets your Puter connection ID but keeps your chats safe.
+                        </p>
+                        <button 
+                            onClick={handleResetIdentity}
+                            disabled={isResetting}
+                            className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold flex items-center gap-2 transition-all shadow-lg"
+                        >
+                            {isResetting ? <RefreshCw size={14} className="animate-spin" /> : <ShieldAlert size={14} />}
+                            {isResetting ? 'Refreshing...' : 'Change Identity'}
+                        </button>
+                    </div>
+                </div>
             </div>
           </div>
 

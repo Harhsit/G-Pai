@@ -53,6 +53,9 @@ const Sidebar: React.FC<Props> = ({
   userName,
   userRole
 }) => {
+  // Logo Data URI to match the favicon
+  const LOGO_URI = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23ea580c'/%3E%3Ctext x='50' y='68' font-family='serif' font-size='45' font-weight='bold' text-anchor='middle' fill='black'%3Eg(%CF%80)%3C/text%3E%3C/svg%3E";
+
   return (
     <>
       {isOpen && (
@@ -65,10 +68,8 @@ const Sidebar: React.FC<Props> = ({
         
         {/* Header Section */}
         <div className="p-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center text-white font-serif font-bold text-xs italic">
-              g(π)
-            </div>
+          <div className="flex items-center gap-3">
+            <img src={LOGO_URI} alt="Logo" className="w-8 h-8 rounded-md shadow-lg shadow-orange-900/20" />
             <span className="text-xl font-serif font-bold tracking-tight text-white">gpai</span>
           </div>
           <button onClick={onClose} className="lg:hidden p-2 text-zinc-500"><Layout size={18} /></button>
