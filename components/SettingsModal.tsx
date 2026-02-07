@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { X, User, Save, Palette, ToggleLeft, ToggleRight, ShieldAlert, RefreshCw, Sparkles, MessageSquare, Sun, Monitor, FileKey, Crosshair, Terminal, Activity } from 'lucide-react';
+import { X, User, Save, Palette, ToggleLeft, ToggleRight, ShieldAlert, RefreshCw, Sparkles, MessageSquare, Sun, Monitor, FileKey } from 'lucide-react';
 import { AppSettings } from '../types';
 
 interface Props {
@@ -14,8 +14,7 @@ interface Props {
 const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, settings, onSaveSettings }) => {
   if (!isOpen) return null;
 
-  const [activeTab, setActiveTab] = useState<'visuals' | 'profile' | 'system'>('profile');
-  const [isResetting, setIsResetting] = useState(false);
+  const [activeTab, setActiveTab] = useState<'profile' | 'visuals' | 'system'>('profile');
 
   const handleSettingChange = (key: keyof AppSettings, value: any) => {
     onSaveSettings({
@@ -24,176 +23,123 @@ const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, setti
     });
   };
 
-  const handleResetIdentity = () => {
-      if (confirm("RE-INITIALIZE IDENTITY PROTOCOL?\n\nThis will refresh your connection ID. Chats will be preserved.")) {
-          setIsResetting(true);
-          const chats = localStorage.getItem('gpai_chats');
-          const prefs = localStorage.getItem('gpai_settings');
-          localStorage.clear();
-          sessionStorage.clear();
-          if (chats) localStorage.setItem('gpai_chats', chats);
-          if (prefs) localStorage.setItem('gpai_settings', prefs);
-          setTimeout(() => {
-              window.location.reload();
-          }, 1000);
-      }
-  };
+  const tabs = [
+    { id: 'profile', label: 'Profile & AI', icon: User },
+    { id: 'visuals', label: 'Appearance', icon: Palette },
+    { id: 'system', label: 'System', icon: FileKey },
+  ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-fade-in font-mono">
-      {/* Military Frame */}
-      <div className="bg-[#050505] border border-zinc-800 w-full max-w-4xl shadow-[0_0_50px_rgba(0,0,0,0.7)] flex flex-col max-h-[90vh] relative overflow-hidden ring-1 ring-white/10">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in font-sans">
+      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] w-full max-w-2xl rounded-2xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
         
-        {/* Decorative HUD Lines */}
-        <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[var(--accent-color)] to-transparent opacity-70" />
-        <div className="absolute bottom-0 left-0 w-full h-[1px] bg-zinc-900" />
-        <div className="absolute top-0 left-0 w-2 h-2 border-l border-t border-[var(--accent-color)]" />
-        <div className="absolute top-0 right-0 w-2 h-2 border-r border-t border-[var(--accent-color)]" />
-        <div className="absolute bottom-0 left-0 w-2 h-2 border-l border-b border-[var(--accent-color)]" />
-        <div className="absolute bottom-0 right-0 w-2 h-2 border-r border-b border-[var(--accent-color)]" />
-
         {/* Header */}
-        <div className="p-5 border-b border-zinc-800 flex justify-between items-center bg-zinc-900/30 backdrop-blur-sm">
-          <div className="flex items-center gap-4">
-             <div className="w-1.5 h-8 bg-[var(--accent-color)] shadow-[0_0_10px_var(--accent-color)]"></div>
-             <div>
-                <h2 className="text-xl font-bold text-white tracking-tighter uppercase font-sans">System Configuration</h2>
-                <div className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                    <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-mono">Status: ONLINE // Clearance: ALPHA</p>
-                </div>
-             </div>
-          </div>
-          <button onClick={onClose} className="text-zinc-500 hover:text-red-500 transition-colors p-2 hover:bg-red-900/10 border border-transparent hover:border-red-900/50 group">
-            <X className="w-6 h-6 group-hover:rotate-90 transition-transform duration-300" />
+        <div className="p-4 border-b border-[var(--border-color)] flex justify-between items-center bg-[var(--bg-sidebar)]">
+          <h2 className="text-lg font-bold text-[var(--text-primary)]">Settings</h2>
+          <button onClick={onClose} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-2 rounded-full hover:bg-[var(--bg-main)] transition-colors">
+            <X size={20} />
           </button>
         </div>
         
         <div className="flex flex-1 overflow-hidden">
-            {/* Sidebar Navigation - Tactical Style */}
-            <div className="w-64 bg-[#080808] border-r border-zinc-800 p-2 space-y-1 hidden md:block">
-                {[
-                    { id: 'profile', label: 'ID / PROFILE', icon: User, desc: 'Name, Role, Biometrics' },
-                    { id: 'visuals', label: 'HUD / VISUALS', icon: Crosshair, desc: 'Theme, Optics, UI' },
-                    { id: 'system', label: 'SYS / DATA', icon: FileKey, desc: 'Reset, Logs, APIs' },
-                ].map((item) => (
+            {/* Sidebar Navigation */}
+            <div className="w-48 bg-[var(--bg-sidebar)] border-r border-[var(--border-color)] p-2 space-y-1 hidden md:block">
+                {tabs.map((tab) => (
                     <button
-                        key={item.id}
-                        onClick={() => setActiveTab(item.id as any)}
-                        className={`w-full text-left p-4 border-l-2 transition-all group relative overflow-hidden ${
-                            activeTab === item.id 
-                            ? 'border-[var(--accent-color)] bg-zinc-900/60 text-white' 
-                            : 'border-transparent text-zinc-600 hover:text-zinc-300 hover:bg-zinc-900/30'
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id as any)}
+                        className={`w-full text-left px-3 py-2 rounded-lg flex items-center gap-3 text-sm font-medium transition-all ${
+                            activeTab === tab.id 
+                            ? 'bg-[var(--accent-color)] text-white shadow-md' 
+                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-main)] hover:text-[var(--text-primary)]'
                         }`}
                     >
-                        <div className={`absolute inset-0 bg-gradient-to-r from-[var(--accent-color)]/10 to-transparent transition-transform duration-300 ${activeTab === item.id ? 'translate-x-0' : '-translate-x-full'}`} />
-                        <div className="relative z-10">
-                            <div className="flex items-center gap-3 mb-1">
-                                <item.icon size={16} className={activeTab === item.id ? 'text-[var(--accent-color)]' : ''} />
-                                <span className="text-sm font-bold tracking-wider font-mono">{item.label}</span>
-                            </div>
-                            <span className="text-[9px] opacity-50 pl-7 block font-mono uppercase tracking-tight">{item.desc}</span>
-                        </div>
+                        <tab.icon size={16} />
+                        {tab.label}
                     </button>
                 ))}
             </div>
 
             {/* Content Area */}
-            <div className="flex-1 p-8 overflow-y-auto custom-scrollbar bg-[#050505] relative">
-                {/* Background Grid */}
-                <div className="absolute inset-0 pointer-events-none opacity-[0.04]" 
-                     style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)', backgroundSize: '30px 30px' }}>
-                </div>
-
-                {/* --- PROFILE TAB (Restored & Military) --- */}
+            <div className="flex-1 p-6 overflow-y-auto custom-scrollbar bg-[var(--bg-card)]">
+                
+                {/* --- PROFILE TAB --- */}
                 {activeTab === 'profile' && (
-                    <div className="space-y-8 animate-reveal relative z-10 max-w-2xl">
-                        <div className="border border-zinc-800 bg-zinc-900/20 p-6 relative group hover:border-zinc-700 transition-colors">
-                             <div className="absolute -top-3 left-4 bg-[#050505] px-2 text-[10px] font-bold text-[var(--accent-color)] uppercase tracking-widest border border-zinc-800">
-                                Operative Identity
-                             </div>
-                             
-                             <div className="space-y-6 mt-2">
+                    <div className="space-y-6 animate-reveal">
+                        <div className="space-y-4">
+                            <h3 className="text-sm font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-4 border-b border-[var(--border-color)] pb-2">User Profile</h3>
+                            <div className="grid gap-4">
                                 <div>
-                                    <label className="flex items-center gap-2 text-[10px] text-zinc-500 uppercase tracking-widest mb-2 font-bold">
-                                        <Terminal size={12} /> Designation (Name)
-                                    </label>
+                                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Display Name</label>
                                     <input 
                                         type="text" 
                                         value={settings.userName}
                                         onChange={(e) => handleSettingChange('userName', e.target.value)}
-                                        className="w-full bg-black border border-zinc-800 p-4 text-sm text-white focus:outline-none focus:border-[var(--accent-color)] focus:ring-1 focus:ring-[var(--accent-color)] font-mono tracking-wide placeholder-zinc-700 transition-all"
-                                        placeholder="ENTER NAME"
+                                        className="w-full bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-color)]"
                                     />
                                 </div>
                                 <div>
-                                    <label className="flex items-center gap-2 text-[10px] text-zinc-500 uppercase tracking-widest mb-2 font-bold">
-                                        <Activity size={12} /> Role / Classification
-                                    </label>
+                                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Role / Major</label>
                                     <input 
                                         type="text" 
                                         value={settings.userRole}
                                         onChange={(e) => handleSettingChange('userRole', e.target.value)}
-                                        className="w-full bg-black border border-zinc-800 p-4 text-sm text-white focus:outline-none focus:border-[var(--accent-color)] focus:ring-1 focus:ring-[var(--accent-color)] font-mono tracking-wide placeholder-zinc-700 transition-all"
-                                        placeholder="ENTER ROLE (e.g. Student, Engineer)"
+                                        className="w-full bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-color)]"
                                     />
                                 </div>
-                             </div>
+                            </div>
                         </div>
 
-                        {/* Image Gen Toggle in Military Style */}
-                        <div className="border border-zinc-800 bg-zinc-900/20 p-6 flex items-center justify-between hover:border-zinc-700 transition-colors">
-                             <div>
-                                <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">Visual Synthesis Engine</h3>
-                                <p className="text-[10px] text-zinc-500 mt-1 font-mono uppercase">ENABLE AI IMAGE GENERATION PROTOCOLS</p>
-                             </div>
-                             <button 
-                                onClick={() => handleSettingChange('enableImageGeneration', !settings.enableImageGeneration)}
-                                className={`transition-all duration-300 transform ${settings.enableImageGeneration ? 'text-[var(--accent-color)] scale-110 drop-shadow-[0_0_8px_var(--accent-color)]' : 'text-zinc-700 hover:text-zinc-500'}`}
-                             >
-                                {settings.enableImageGeneration ? <ToggleRight size={32} /> : <ToggleLeft size={32} />}
-                             </button>
+                        <div className="space-y-4 pt-4">
+                             <h3 className="text-sm font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-4 border-b border-[var(--border-color)] pb-2">AI Capabilities</h3>
+                             
+                             <div className="flex items-center justify-between p-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-main)]">
+                                 <div>
+                                    <div className="font-medium text-sm text-[var(--text-primary)]">Image Generation</div>
+                                    <div className="text-xs text-[var(--text-secondary)]">Allow AI to generate diagrams and images</div>
+                                 </div>
+                                 <button 
+                                    onClick={() => handleSettingChange('enableImageGeneration', !settings.enableImageGeneration)}
+                                    className={`${settings.enableImageGeneration ? 'text-[var(--accent-color)]' : 'text-[var(--text-secondary)]'}`}
+                                 >
+                                    {settings.enableImageGeneration ? <ToggleRight size={32} /> : <ToggleLeft size={32} />}
+                                 </button>
+                            </div>
                         </div>
                     </div>
                 )}
 
                 {/* --- VISUALS TAB --- */}
                 {activeTab === 'visuals' && (
-                    <div className="space-y-8 animate-reveal relative z-10 max-w-2xl">
-                         {/* Theme Selection */}
-                        <div className="border border-zinc-800 bg-zinc-900/20 p-6 relative">
-                             <div className="absolute -top-3 left-4 bg-[#050505] px-2 text-[10px] font-bold text-[var(--accent-color)] uppercase tracking-widest border border-zinc-800">
-                                Interface Skin
-                             </div>
-                             <div className="grid grid-cols-2 gap-4 mt-2">
+                    <div className="space-y-6 animate-reveal">
+                        <div className="space-y-4">
+                             <h3 className="text-sm font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-4 border-b border-[var(--border-color)] pb-2">Theme</h3>
+                             <div className="grid grid-cols-2 gap-3">
                                 {[
-                                    { id: 'default', label: 'STD ZINC', color: '#18181b' },
-                                    { id: 'midnight', label: 'STEALTH OPS', color: '#000000' },
-                                    { id: 'forest', label: 'CAMO GREEN', color: '#0c140c' },
-                                    { id: 'ocean', label: 'NAVY BLUE', color: '#0b0e14' },
+                                    { id: 'default', label: 'Zinc Dark', color: '#18181b' },
+                                    { id: 'midnight', label: 'Midnight', color: '#000000' },
+                                    { id: 'forest', label: 'Forest', color: '#0c140c' },
+                                    { id: 'ocean', label: 'Ocean', color: '#0b0e14' },
                                 ].map((t) => (
                                     <button
                                         key={t.id}
                                         onClick={() => handleSettingChange('uiTheme', t.id)}
-                                        className={`p-4 border text-xs font-bold transition-all flex items-center gap-3 font-mono uppercase tracking-wider ${
+                                        className={`p-3 rounded-lg border text-sm font-medium transition-all flex items-center gap-2 ${
                                             settings.uiTheme === t.id
-                                            ? 'border-[var(--accent-color)] bg-[var(--accent-color)]/10 text-white shadow-[0_0_15px_rgba(0,0,0,0.5)]' 
-                                            : 'border-zinc-800 bg-black text-zinc-600 hover:border-zinc-600 hover:text-zinc-400'
+                                            ? 'border-[var(--accent-color)] bg-[var(--accent-color)] text-white' 
+                                            : 'border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-secondary)] hover:border-[var(--text-secondary)]'
                                         }`}
                                     >
-                                        <div className="w-3 h-3 border border-white/20" style={{ backgroundColor: t.color }}></div>
+                                        <div className="w-4 h-4 rounded-full border border-white/20" style={{ backgroundColor: t.color }}></div>
                                         {t.label}
                                     </button>
                                 ))}
                             </div>
                         </div>
 
-                        {/* Accent Color */}
-                        <div className="border border-zinc-800 bg-zinc-900/20 p-6 relative">
-                             <div className="absolute -top-3 left-4 bg-[#050505] px-2 text-[10px] font-bold text-[var(--accent-color)] uppercase tracking-widest border border-zinc-800">
-                                Signal Frequency
-                             </div>
-                             <div className="flex gap-4 mt-2">
+                        <div className="space-y-4">
+                             <h3 className="text-sm font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-4 border-b border-[var(--border-color)] pb-2">Accent Color</h3>
+                             <div className="flex gap-3">
                                 {[
                                     { id: 'orange', color: '#ea580c' },
                                     { id: 'blue', color: '#3b82f6' },
@@ -204,87 +150,68 @@ const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, setti
                                     <button
                                         key={c.id}
                                         onClick={() => handleSettingChange('accentColor', c.id)}
-                                        className={`w-12 h-12 flex items-center justify-center transition-all border border-zinc-800 bg-black hover:border-white/50 ${
-                                            settings.accentColor === c.id ? 'ring-1 ring-white shadow-[0_0_10px_rgba(255,255,255,0.2)]' : 'opacity-60 hover:opacity-100'
+                                        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                                            settings.accentColor === c.id ? 'ring-2 ring-offset-2 ring-offset-[var(--bg-card)] ring-[var(--text-primary)]' : 'opacity-70 hover:opacity-100'
                                         }`}
+                                        style={{ backgroundColor: c.color }}
                                     >
-                                        <div className="w-6 h-6" style={{ backgroundColor: c.color }} />
+                                        {settings.accentColor === c.id && <Sparkles size={16} className="text-white" />}
                                     </button>
                                 ))}
                             </div>
                         </div>
-                        
-                         {/* Ambient Light */}
-                        <div className="border border-zinc-800 bg-zinc-900/20 p-6 relative">
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-2">
-                                    <Sun size={12} /> Ambient Glow
-                                </h3>
+
+                        <div className="space-y-4">
+                             <h3 className="text-sm font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-4 border-b border-[var(--border-color)] pb-2">Ambient Glow</h3>
+                             <div className="flex items-center gap-4">
                                 <select 
                                     value={settings.ambientGlow}
                                     onChange={(e) => handleSettingChange('ambientGlow', e.target.value)}
-                                    className="bg-black border border-zinc-800 text-xs text-white rounded-none px-2 py-1 focus:outline-none focus:border-[var(--accent-color)] font-mono uppercase"
+                                    className="bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none"
                                 >
-                                    <option value="none">DISABLED</option>
-                                    <option value="orange">ORANGE</option>
-                                    <option value="blue">BLUE</option>
-                                    <option value="purple">PURPLE</option>
-                                    <option value="green">GREEN</option>
-                                    <option value="red">RED</option>
+                                    <option value="none">Disabled</option>
+                                    <option value="orange">Orange</option>
+                                    <option value="blue">Blue</option>
+                                    <option value="purple">Purple</option>
+                                    <option value="green">Green</option>
+                                    <option value="red">Red</option>
                                 </select>
-                            </div>
-                            <input 
-                                type="range" 
-                                min="0.05" 
-                                max="0.5" 
-                                step="0.05"
-                                value={settings.ambientContrast || 0.1}
-                                onChange={(e) => handleSettingChange('ambientContrast', parseFloat(e.target.value))}
-                                className="w-full h-1 bg-zinc-800 rounded-none appearance-none cursor-pointer"
-                            />
+                                <div className="flex-1">
+                                    <input 
+                                        type="range" 
+                                        min="0.05" 
+                                        max="0.5" 
+                                        step="0.05"
+                                        value={settings.ambientContrast || 0.1}
+                                        onChange={(e) => handleSettingChange('ambientContrast', parseFloat(e.target.value))}
+                                        className="w-full h-2 bg-[var(--bg-main)] rounded-lg appearance-none cursor-pointer accent-[var(--accent-color)]"
+                                    />
+                                </div>
+                             </div>
                         </div>
                     </div>
                 )}
 
                 {/* --- SYSTEM TAB --- */}
                 {activeTab === 'system' && (
-                    <div className="space-y-6 animate-reveal relative z-10 max-w-2xl">
-                         <div className="border border-red-900/30 bg-red-950/5 p-6 relative">
-                            <div className="absolute -top-3 left-4 bg-[#050505] px-2 text-[10px] font-bold text-red-500 uppercase tracking-widest border border-red-900/30">
-                                Hazardous Operations
-                            </div>
-                            
-                            <div className="space-y-6 mt-2">
-                                <div className="flex items-center justify-between group">
-                                    <div>
-                                        <h4 className="text-sm font-bold text-white font-mono uppercase">Re-Key Connection</h4>
-                                        <p className="text-[10px] text-zinc-500 mt-1 max-w-[200px] font-mono">
-                                            FORCE REFRESH IDENTITY TOKEN
-                                        </p>
-                                    </div>
-                                    <button 
-                                        onClick={handleResetIdentity}
-                                        disabled={isResetting}
-                                        className="px-5 py-2 border border-red-600/50 hover:bg-red-600 text-red-500 hover:text-black text-xs font-bold font-mono uppercase tracking-widest flex items-center gap-2 transition-all"
-                                    >
-                                        {isResetting ? <RefreshCw size={12} className="animate-spin" /> : <RefreshCw size={12} />}
-                                        {isResetting ? 'EXECUTING...' : 'EXECUTE'}
-                                    </button>
-                                </div>
-                                
-                                <div className="h-px bg-red-900/20 w-full" />
-                                
-                                <div className="flex items-center justify-between">
-                                     <div>
-                                        <h4 className="text-sm font-bold text-zinc-300 font-mono uppercase">Purge Archives</h4>
-                                    </div>
-                                    <button 
-                                        onClick={onClearHistory}
-                                        className="px-5 py-2 border border-zinc-700 hover:border-white hover:bg-white hover:text-black text-zinc-400 text-xs font-bold font-mono uppercase tracking-widest transition-all"
-                                    >
-                                        DELETE ALL
-                                    </button>
-                                </div>
+                    <div className="space-y-6 animate-reveal">
+                        <div className="p-4 rounded-lg border border-red-900/30 bg-red-900/10">
+                            <h3 className="text-sm font-bold text-red-500 mb-2 flex items-center gap-2">
+                                <ShieldAlert size={16} /> Danger Zone
+                            </h3>
+                            <div className="flex items-center justify-between mt-4">
+                                <span className="text-sm text-[var(--text-secondary)]">Clear All Chat History</span>
+                                <button 
+                                    onClick={() => {
+                                        if (confirm('Are you sure you want to delete all chat history? This cannot be undone.')) {
+                                            onClearHistory();
+                                            onClose();
+                                        }
+                                    }}
+                                    className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold transition-colors"
+                                >
+                                    Delete All
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -293,13 +220,12 @@ const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, setti
         </div>
         
         {/* Footer */}
-        <div className="p-4 border-t border-zinc-800 bg-zinc-900/30 backdrop-blur flex justify-end gap-4">
+        <div className="p-4 border-t border-[var(--border-color)] bg-[var(--bg-sidebar)] flex justify-end">
              <button 
                 onClick={onClose}
-                className="px-8 py-3 bg-[var(--accent-color)] hover:bg-white text-black font-bold text-xs font-mono uppercase tracking-widest transition-all shadow-[0_0_20px_rgba(234,88,12,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)] clip-path-slant"
-                style={{ clipPath: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)' }}
+                className="px-6 py-2 bg-[var(--accent-color)] hover:brightness-110 text-white font-medium rounded-lg text-sm transition-all shadow-lg shadow-[var(--accent-color)]/20"
              >
-                Confirm Changes
+                Done
              </button>
         </div>
       </div>
