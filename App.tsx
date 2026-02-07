@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import Sidebar from './components/Sidebar';
 import InputArea from './components/InputArea';
@@ -28,6 +29,9 @@ const App: React.FC = () => {
   const isUserAtBottomRef = useRef(true);
   
   const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Logo for Header
+  const LOGO_URI = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ea580c'/%3E%3Ctext x='50' y='65' font-family='serif' font-weight='bold' font-size='45' fill='black' text-anchor='middle'%3Eg(π)%3C/text%3E%3C/svg%3E";
 
   useEffect(() => {
     const chats = loadChats();
@@ -278,8 +282,11 @@ const App: React.FC = () => {
       const messages = currentChat.messages;
       const lastMsg = messages[messages.length - 1];
       if (lastMsg.sender === Sender.Bot) {
-         // ... implementation of retry ...
-         // (Simplified for brevity, logic mimics handleSendMessage)
+          // Find the last user message to retry from
+          const lastUserMsg = messages.slice().reverse().find(m => m.sender === Sender.User);
+          if (lastUserMsg) {
+              handleSendMessage(lastUserMsg.content); // Simplified retry
+          }
       }
   };
 
@@ -383,8 +390,10 @@ const App: React.FC = () => {
                <Menu size={24} />
              </button>
           </div>
-          <div className="flex-1 flex justify-center pointer-events-auto">
-            <span className="text-xl font-serif font-bold tracking-tight text-white lg:hidden">gpai</span>
+          {/* Mobile Header Logo */}
+          <div className="flex-1 flex justify-center pointer-events-auto items-center gap-2 lg:hidden">
+             <img src={LOGO_URI} alt="Logo" className="w-7 h-7" />
+             <span className="text-xl font-serif font-bold tracking-tight text-white">g(π)</span>
           </div>
           <div className="pointer-events-auto">
             <button className="p-2 text-zinc-400 hover:text-white transition-colors"><Bell size={20} /></button>
