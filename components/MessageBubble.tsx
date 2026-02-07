@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
@@ -250,10 +251,10 @@ const MessageBubble: React.FC<Props> = ({ message, settings, onExport, onSuggest
 
   return (
     <div className="space-y-2 animate-reveal group">
+      {/* HEADER CHANGED HERE - Just text, no icon */}
       <div className="flex items-center justify-between pb-2 border-b border-transparent group-hover:border-[var(--border-color)] transition-colors print:border-black pt-2">
-        <h3 className="text-sm font-bold text-zinc-500 flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-color)]"></span>
-            G-Pai
+        <h3 className="text-sm font-serif font-bold text-zinc-500">
+            g(π)
         </h3>
         <span className="text-[10px] text-zinc-700">{new Date(message.timestamp).toLocaleTimeString()}</span>
       </div>
