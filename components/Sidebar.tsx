@@ -70,7 +70,7 @@ const Sidebar: React.FC<Props> = ({
         <div className="p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img src={LOGO_URI} alt="Logo" className="w-8 h-8 rounded-md shadow-lg shadow-orange-900/20" />
-            <span className="text-xl font-serif font-bold tracking-tight text-white">gpai</span>
+            <span className="text-xl font-serif font-bold tracking-tight text-white">g(π)</span>
           </div>
           <button onClick={onClose} className="lg:hidden p-2 text-zinc-500"><Layout size={18} /></button>
         </div>

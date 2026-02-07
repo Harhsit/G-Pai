@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { X, User, Save, Palette, ToggleLeft, ToggleRight, Cloud, Image as ImageIcon, ShieldAlert, RefreshCw } from 'lucide-react';
 import { AppSettings } from '../types';
@@ -24,8 +23,7 @@ const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, setti
   };
 
   const handleResetIdentity = () => {
-      // Logic to preserve chat history but reset Puter Identity to bypass limits
-      if (confirm("Reset System Identity?\n\nThis will refresh your connection ID to fix usage limit issues. Your chats and settings will be saved.")) {
+      if (confirm("Reset System Identity?\n\nThis will refresh your connection ID to fix Puter usage limits. Your chats and settings will be saved.")) {
           setIsResetting(true);
           
           // 1. Backup GPAI Data
@@ -52,7 +50,7 @@ const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, setti
       <div className="bg-[#121212] border border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         <div className="p-5 border-b border-zinc-800 flex justify-between items-center bg-zinc-900/50">
           <h2 className="text-xl font-serif font-bold text-white flex items-center gap-2">
-            GPAI Settings
+            Settings
           </h2>
           <button onClick={onClose} className="text-zinc-400 hover:text-white transition-colors bg-zinc-800 hover:bg-zinc-700 p-1.5 rounded-full">
             <X className="w-5 h-5" />
@@ -61,28 +59,28 @@ const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, setti
         
         <div className="p-6 space-y-8 overflow-y-auto custom-scrollbar flex-1">
           
-          {/* Section: Profile Identity */}
+          {/* Section: Profile */}
           <div>
             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-4 flex items-center gap-2">
-              <User className="w-4 h-4" /> Profile Identity
+              <User className="w-4 h-4" /> Identity
             </h3>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                 <label className="block text-xs text-zinc-400 mb-1.5 ml-1">Display Name</label>
+                 <label className="block text-xs text-zinc-400 mb-1.5 ml-1">Name</label>
                  <input 
                     type="text" 
                     value={settings.userName}
                     onChange={(e) => handleSettingChange('userName', e.target.value)}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-orange-500 transition-colors"
+                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-orange-500"
                  />
               </div>
               <div>
-                 <label className="block text-xs text-zinc-400 mb-1.5 ml-1">Role / Subtitle</label>
+                 <label className="block text-xs text-zinc-400 mb-1.5 ml-1">Role</label>
                  <input 
                     type="text" 
                     value={settings.userRole}
                     onChange={(e) => handleSettingChange('userRole', e.target.value)}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-orange-500 transition-colors"
+                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-orange-500"
                  />
               </div>
             </div>
@@ -93,11 +91,11 @@ const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, setti
           {/* Section: Appearance */}
           <div>
             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-4 flex items-center gap-2">
-              <Palette className="w-4 h-4" /> Appearance & Theme
+              <Palette className="w-4 h-4" /> Visuals
             </h3>
             <div className="space-y-4">
                <div>
-                 <label className="block text-xs text-zinc-400 mb-2 ml-1">Color Theme</label>
+                 <label className="block text-xs text-zinc-400 mb-2 ml-1">Theme</label>
                  <div className="grid grid-cols-3 gap-2">
                    {[
                        { id: 'default', label: 'Default', color: 'bg-[#09090b]' },
@@ -119,97 +117,70 @@ const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onClearHistory, setti
                    ))}
                  </div>
                </div>
-
-               <div>
-                 <label className="block text-xs text-zinc-400 mb-2 ml-1">Ambient Background Light</label>
-                 <div className="flex bg-zinc-900 p-1 rounded-lg border border-zinc-800 mb-2">
-                    {['none', 'blue', 'red', 'green', 'orange'].map((glow) => (
-                       <button
-                         key={glow}
-                         onClick={() => handleSettingChange('ambientGlow', glow)}
-                         className={`flex-1 py-1.5 text-xs font-medium rounded-md capitalize transition-all ${
-                            settings.ambientGlow === glow 
-                            ? 'bg-zinc-700 text-white shadow-sm' 
-                            : 'text-zinc-500 hover:text-zinc-300'
-                         }`}
-                       >
-                         {glow}
-                       </button>
-                    ))}
-                 </div>
-                 
-                 <div className="p-3 bg-zinc-900/50 rounded-xl border border-zinc-800 mt-2">
-                    <div className="flex items-center justify-between mb-1.5">
-                       <label className="text-xs text-zinc-400">Glow Intensity</label>
-                       <span className="text-xs font-mono text-zinc-500">{Math.round((settings.ambientContrast || 0.1) * 100)}%</span>
-                    </div>
-                    <input 
-                        type="range" 
-                        min="0.05" max="0.5" step="0.05"
-                        value={settings.ambientContrast || 0.1}
-                        onChange={(e) => handleSettingChange('ambientContrast', parseFloat(e.target.value))}
-                        className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-orange-600"
-                    />
-                 </div>
-               </div>
             </div>
           </div>
 
           <div className="h-px bg-zinc-800" />
 
-           {/* Section: AI Features */}
+           {/* Section: AI */}
            <div>
             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-4 flex items-center gap-2">
-              <Cloud className="w-4 h-4" /> AI Capabilities
+              <Cloud className="w-4 h-4" /> Features
             </h3>
-            <div className="space-y-4">
-              {/* Image Generation */}
-              <div className="p-4 bg-zinc-900/50 rounded-xl border border-zinc-800 hover:border-zinc-700 transition-colors">
-                  <div className="flex items-center justify-between">
-                      <div>
-                          <span className="text-sm font-bold text-white flex items-center gap-2">
-                              <ImageIcon size={16} className="text-pink-500" /> Fast AI Image Generation
-                          </span>
-                          <p className="text-[10px] text-zinc-500 mt-1">Generates visuals instantly using accelerated models.</p>
-                      </div>
-                      <button 
-                         onClick={() => handleSettingChange('enableImageGeneration', !settings.enableImageGeneration)}
-                         className={`text-2xl transition-colors ${settings.enableImageGeneration ? 'text-green-500' : 'text-zinc-600'}`}
-                      >
-                         {settings.enableImageGeneration ? <ToggleRight /> : <ToggleLeft />}
-                      </button>
+            <div className="p-4 bg-zinc-900/50 rounded-xl border border-zinc-800 flex items-center justify-between">
+                  <div>
+                      <span className="text-sm font-bold text-white flex items-center gap-2">
+                          <ImageIcon size={16} className="text-pink-500" /> Image Generation
+                      </span>
                   </div>
-              </div>
+                  <button 
+                     onClick={() => handleSettingChange('enableImageGeneration', !settings.enableImageGeneration)}
+                     className={`text-2xl transition-colors ${settings.enableImageGeneration ? 'text-green-500' : 'text-zinc-600'}`}
+                  >
+                     {settings.enableImageGeneration ? <ToggleRight /> : <ToggleLeft />}
+                  </button>
             </div>
           </div>
 
           <div className="h-px bg-zinc-800" />
 
-          {/* Section: System & Reset */}
-          <div>
-            <h3 className="text-xs font-bold text-red-500 uppercase tracking-wider mb-4 flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4" /> System Zone
+          {/* Section: System & Reset - EMPHASIZED */}
+          <div className="bg-red-950/20 p-4 rounded-xl border border-red-900/40">
+            <h3 className="text-xs font-bold text-red-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4" /> System & Data
             </h3>
             
-            <div className="p-4 bg-red-900/10 rounded-xl border border-red-900/30">
-                <div className="flex items-start gap-3">
-                    <div className="p-2 bg-red-900/20 rounded-lg text-red-500">
-                        <RefreshCw size={18} />
-                    </div>
+            <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between">
                     <div>
-                        <h4 className="text-sm font-bold text-white">Reset Identity / Change ID</h4>
-                        <p className="text-xs text-zinc-400 mt-1 mb-3 leading-relaxed">
-                            Use this if you hit "Rate Limit" or "Quota Exceeded" errors. It resets your Puter connection ID but keeps your chats safe.
+                        <h4 className="text-sm font-bold text-white">Reset Identity (Fix Limits)</h4>
+                        <p className="text-[10px] text-zinc-400 mt-1 max-w-[200px]">
+                            Refreshes your browser's connection ID to bypass Puter usage limits. Chats are preserved.
                         </p>
-                        <button 
-                            onClick={handleResetIdentity}
-                            disabled={isResetting}
-                            className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold flex items-center gap-2 transition-all shadow-lg"
-                        >
-                            {isResetting ? <RefreshCw size={14} className="animate-spin" /> : <ShieldAlert size={14} />}
-                            {isResetting ? 'Refreshing...' : 'Change Identity'}
-                        </button>
                     </div>
+                    <button 
+                        onClick={handleResetIdentity}
+                        disabled={isResetting}
+                        className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold flex items-center gap-2 transition-all shadow-lg min-w-[120px] justify-center"
+                    >
+                        {isResetting ? <RefreshCw size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+                        {isResetting ? 'Resetting...' : 'Change ID'}
+                    </button>
+                </div>
+
+                <div className="h-px bg-red-900/30 w-full" />
+
+                <div className="flex items-center justify-between">
+                     <div>
+                        <h4 className="text-sm font-bold text-zinc-300">Clear All Chats</h4>
+                        <p className="text-[10px] text-zinc-500 mt-1">Permanently deletes all history.</p>
+                    </div>
+                    <button 
+                        onClick={onClearHistory}
+                        className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg text-xs font-bold border border-zinc-700 min-w-[120px]"
+                    >
+                        Delete All
+                    </button>
                 </div>
             </div>
           </div>
