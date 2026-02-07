@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tangent - The Ultimate Student AI</title>
     
-    <!-- Tailwind CSS (CDN kept for simplicity in this setup) -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
@@ -47,7 +47,7 @@
       }
     </script>
 
-    <!-- Puter.js (Global Script) -->
+    <!-- Puter.js -->
     <script src="https://js.puter.com/v2/"></script>
 
     <!-- Fonts -->
@@ -58,7 +58,7 @@
     <!-- KaTeX for Math -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
 
-    <!-- Mermaid JS (Still loaded via CDN for runtime rendering efficiency in this specific app structure) -->
+    <!-- Mermaid JS -->
     <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
 
     <style>
@@ -120,23 +120,23 @@
   <script type="importmap">
 {
   "imports": {
-    "react/": "https://esm.sh/react@^19.2.4/",
-    "react": "https://esm.sh/react@^19.2.4",
     "react-dom": "https://esm.sh/react-dom@^19.2.4",
     "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
     "lucide-react": "https://esm.sh/lucide-react@^0.563.0",
-    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.3",
-    "mermaid": "https://esm.sh/mermaid@^11.12.2",
+    "@google/genai": "https://esm.sh/@google/genai",
+    "react/": "https://esm.sh/react@^19.2.4/",
+    "react": "https://esm.sh/react@^19.2.4",
     "rehype-katex": "https://esm.sh/rehype-katex@^7.0.1",
-    "react-markdown": "https://esm.sh/react-markdown@^10.1.0",
     "remark-math": "https://esm.sh/remark-math@^6.0.0",
-    "vite": "https://esm.sh/vite@^7.3.1"
+    "react-markdown": "https://esm.sh/react-markdown@^10.1.0",
+    "mermaid": "https://esm.sh/mermaid@^11.12.2",
+    "vite": "https://esm.sh/vite@^7.3.1",
+    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.3"
   }
 }
 </script>
 </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
   </body>
 </html>
